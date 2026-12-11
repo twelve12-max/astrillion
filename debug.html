@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head><title>debug</title></head>
+<body>
+<p>Prompt: <select id="prompt"></select></p>
+<pre id="out"></pre>
+
+<script>
+const QUESTIONS_FILE = '3v75djskw90ln2.csv';
+const TIER_POINTS = {
+  'False Start': 10, 'Space Dust': 20, 'Constellation': 40,
+  'Supernova': 60, 'Dark Matter': 80, 'Once in a Lightyear': 100
+};
+
+function parseCSV(text) {
+  const rows = []; let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+      else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else if (c !== '\r') field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+let prompts = new Map();
+
+fetch(QUESTIONS_FILE + '?v=' + Date.now()).then(r => r.text()).then(text => {
+  const rows = parseCSV(text);
+  const header = rows[0].map(h => h.trim());
+  const idx = { id: header.indexOf('prompt_id'), prompt: header.indexOf('prompt'),
+                answer: header.indexOf('answer'), tier: header.indexOf('tier') };
+  for (const r of rows.slice(1)) {
+    if (r.length < 4) continue;
+    const id = r[idx.id];
+    if (!prompts.has(id)) prompts.set(id, { prompt: r[idx.prompt], answers: [] });
+    const tier = r[idx.tier].trim();
+    prompts.get(id).answers.push({ display: r[idx.answer], tier, points: TIER_POINTS[tier] ?? 10 });
+  }
+
+  const sel = document.getElementById('prompt');
+  for (const [id, p] of prompts) {
+    const opt = document.createElement('option');
+    opt.value = id; opt.textContent = p.prompt;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', render);
+  render();
+});
+
+function render(){
+  const sel = document.getElementById('prompt');
+  const p = prompts.get(sel.value);
+  if (!p) { document.getElementById('out').textContent = 'loading...'; return; }
+  const sorted = [...p.answers].sort((a,b) => b.points - a.points);
+  document.getElementById('out').textContent =
+    sorted.map(a => `${a.points}\t${a.tier}\t${a.display}`).join('\n');
+}
+</script>
+</body>
+</html>
