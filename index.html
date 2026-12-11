@@ -6,15 +6,15 @@
 <title>Astrillion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --cream:#f0e9da;
-    --cream-dim:#b9b2a1;
+    --cream:#f4f7fb;
+    --cream-dim:rgba(244,247,251,.62);
     --ink:#0e1424;
     --ink-soft:#182540;
     --plate:#141b31;
-    --line:rgba(240,233,218,0.28);
+    --line:rgba(255,255,255,.22);
     --amber:#d99a46;
     --amber-bright:#f2bd6c;
     --hazard:#c1453a;
@@ -22,9 +22,9 @@
   }
   *{box-sizing:border-box;}
   html,body{height:100%;margin:0;overflow:hidden;}
-  body{ font-family:'IBM Plex Sans',sans-serif; color:var(--cream); background:var(--ink); }
-  .mono{ font-family:'IBM Plex Mono',monospace; }
-  .disp{ font-family:'Archivo Expanded',sans-serif; font-weight:700; }
+  body{ font-family:'Barlow',sans-serif; color:var(--cream); background:var(--ink); }
+  .mono{ font-family:'Barlow',monospace; }
+  .disp{ font-family:'Barlow',sans-serif; font-weight:700; }
 
   /* ---------------- Scrolling world ---------------- */
   #viewport{ position:fixed; inset:0; z-index:0; overflow:hidden; background:var(--ink); }
@@ -110,89 +110,12 @@
     animation:shockwave 0.6s ease-out forwards; }
   @keyframes shockwave{ to{ transform:scale(5.5); opacity:0; } }
 
-  /* ---------------- Plate system (shared chrome language) ---------------- */
-  .plate{ position:relative; background:rgba(14,20,36,0.72); border:1px solid var(--line);
-    backdrop-filter:blur(6px); }
-  .plate:before, .plate:after, .plate .tickA, .plate .tickB{ content:''; position:absolute; width:9px; height:9px;
-    border-color:var(--amber); border-style:solid; opacity:0.85; }
-  .plate:before{ top:-1px; left:-1px; border-width:2px 0 0 2px; }
-  .plate:after{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
-  .plate .tickA{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; }
-  .plate .tickB{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
-
-  .cta{ font-family:'Archivo Expanded',sans-serif; font-weight:700; font-size:1.02rem; letter-spacing:0.01em;
-    padding:14px 30px; border:1.5px solid var(--cream); cursor:pointer; color:var(--ink);
-    background:var(--cream); position:relative; transition:background .18s ease, color .18s ease, transform .15s ease; }
-  .cta:before, .cta:after{ content:''; position:absolute; width:7px; height:7px; border-color:var(--ink); border-style:solid; }
-  .cta:before{ top:-1.5px; left:-1.5px; border-width:2px 0 0 2px; }
-  .cta:after{ bottom:-1.5px; right:-1.5px; border-width:0 2px 2px 0; }
-  .cta:hover:not(:disabled){ background:var(--amber-bright); transform:translateY(-2px); }
-  .cta:active:not(:disabled){ transform:translateY(0); }
-  .cta:disabled{ opacity:0.4; cursor:default; }
-  .cta:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
-
-  /* ---------------- UI chrome ---------------- */
-  .corner{ position:fixed; top:18px; z-index:5; padding:8px 16px; text-align:center; }
-  .corner.left{ left:18px; } .corner.right{ right:18px; }
-  .corner .lbl{ display:block; color:var(--amber); font-size:0.62rem; letter-spacing:0.14em; margin-bottom:2px; }
-  .corner .num{ font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; }
-
-  #questionBar{ position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:5;
-    width:min(600px,78vw); text-align:center; padding:16px 22px 14px; }
-  .dots{ display:flex; gap:7px; justify-content:center; margin-bottom:11px; }
-  .dot{ width:7px; height:7px; background:rgba(240,233,218,0.2); transition:background .3s, transform .3s; }
-  .dot.done{ background:var(--amber); } .dot.current{ background:var(--amber-bright); transform:scale(1.3); }
-  #question{ font-family:'Archivo Expanded',sans-serif; font-weight:700; font-size:clamp(1.1rem,2.4vw,1.4rem);
-    line-height:1.3; }
-  .ticks{ display:flex; gap:3px; justify-content:center; margin-top:12px; }
-  .tick{ width:20px; height:5px; background:rgba(240,233,218,0.18); transition:background .25s; }
-  .tick.on{ background:var(--amber); } .tick.low{ background:var(--hazard); }
-
-  #feedback{ position:fixed; left:50%; bottom:112px; transform:translateX(-50%); z-index:5;
-    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:0.95rem; opacity:0; transition:opacity .25s ease; }
-  #feedback.show{ opacity:1; }
-  #feedback.good{ color:var(--good); } #feedback.bad{ color:var(--hazard); }
-  #feedback .tier{ color:var(--cream-dim); font-weight:500; }
-
-  #answerBar{ position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; gap:10px;
-    padding:16px clamp(16px,4vw,40px); background:linear-gradient(0deg, rgba(5,8,18,0.6), transparent); }
-  #answerBar input{ flex:1; font-family:'IBM Plex Sans',sans-serif; font-size:1.02rem; padding:14px 16px;
-    border:1.5px solid var(--line); background:rgba(14,20,36,0.72); color:var(--cream); outline:none;
-    backdrop-filter:blur(6px); transition:border-color .2s, background .2s; }
-  #answerBar input::placeholder{ color:var(--cream-dim); }
-  #answerBar input:focus{ border-color:var(--amber-bright); background:rgba(14,20,36,0.9); }
-  #answerBar input.bad{ border-color:var(--hazard); animation:shake .32s; }
-  @keyframes shake{ 20%{transform:translateX(-7px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(3px);} }
-  #answerBar button{ font-family:'Archivo Expanded',sans-serif; font-weight:700; font-size:0.98rem; padding:14px 26px;
-    border:1.5px solid var(--amber); cursor:pointer; color:var(--ink); background:var(--amber);
-    transition:transform .2s, opacity .2s, background .2s; }
-  #answerBar button:disabled{ opacity:0.35; cursor:default; }
-  #answerBar button:not(:disabled):hover{ background:var(--amber-bright); transform:translateY(-2px); }
-  #answerBar input:focus-visible, #answerBar button:focus-visible{ outline:2px solid var(--amber-bright); outline-offset:2px; }
-
-  .tag{ position:fixed; z-index:5; font-family:'IBM Plex Mono',monospace; font-size:0.66rem;
-    letter-spacing:0.12em; color:var(--cream-dim); }
-  #tagTL{ top:16px; left:18px; } /* overridden by corner.left positioning when game active */
-
-  /* ---------------- Intro ---------------- */
-  .overlay{ position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-    background:rgba(6,9,18,0.45); backdrop-filter:blur(2px); }
-  .hero{ text-align:center; max-width:540px; padding:38px 34px; }
-  .hero .kicker{ font-family:'IBM Plex Mono',monospace; font-size:0.72rem; letter-spacing:0.18em; color:var(--amber);
-    margin-bottom:10px; }
-  .hero h1{ font-family:'Archivo Expanded',sans-serif; font-weight:700; font-size:clamp(2.3rem,6.4vw,3.3rem); margin:0 0 14px; }
-  .hero p{ color:var(--cream-dim); font-size:1.02rem; line-height:1.6; margin:0 0 28px; }
-  .readout-row{ display:flex; gap:24px; justify-content:center; margin:0 0 26px; }
-  .readout .num{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:1.9rem; display:block; }
-  .readout .lbl{ color:var(--amber); font-size:0.68rem; letter-spacing:0.12em; }
-  .hint{ margin-top:16px; color:var(--cream-dim); font-size:0.85rem; font-family:'IBM Plex Mono',monospace; }
-
   /* ---------------- Outro scenes ---------------- */
   .outro{ position:fixed; inset:0; z-index:15; display:none; overflow:hidden; }
   .outro-text{ position:absolute; top:11vh; left:50%; transform:translateX(-50%); text-align:center;
     opacity:0; transition:opacity .8s ease; width:min(500px,82vw); padding:30px 30px 34px; }
   .outro-text.show{ opacity:1; }
-  .outro-text h1{ font-family:'Archivo Expanded',sans-serif; font-weight:700; font-size:clamp(1.9rem,5.6vw,2.7rem); margin:0 0 10px; }
+  .outro-text h1{ font-family:'Barlow',sans-serif; font-weight:700; font-size:clamp(1.9rem,5.6vw,2.7rem); margin:0 0 10px; }
   .outro-text p{ color:var(--cream-dim); font-size:0.98rem; line-height:1.55; margin:0 0 22px; }
 
   #moonScene #moonSky{ position:absolute; inset:0; background:linear-gradient(180deg,#090c16,#121a30); }
@@ -250,6 +173,139 @@
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
   }
+
+  /* ---------- v2: living sky, HUD glow, motion ---------- */
+  #spaceLayer{ animation:twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle{ from{opacity:.6;} to{opacity:1;} }
+  .nebula{ position:absolute; border-radius:50%; filter:blur(64px); pointer-events:none; animation:breathe 12s ease-in-out infinite alternate; }
+  .n1{ width:60vw; height:46vh; top:44vh; left:-12vw; background:rgba(193,69,58,.26); }
+  .n2{ width:54vw; height:42vh; top:82vh; right:-10vw; background:rgba(217,154,70,.2); animation-delay:-5s; }
+  .n3{ width:50vw; height:40vh; top:14vh; left:30vw; background:rgba(90,110,200,.28); animation-delay:-9s; }
+  @keyframes breathe{ to{ transform:scale(1.25) translateX(4vw); opacity:.65; } }
+  #farMoon{ position:absolute; top:24vh; left:66%; width:150px; height:150px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#f4efe2,#b8b2a2 55%,#6f6a60);
+    box-shadow:0 0 70px 14px rgba(240,233,218,.22); animation:bob 9s ease-in-out infinite alternate; }
+  #farMoon:before{ content:''; position:absolute; width:34px; height:12px; border-radius:50%; background:rgba(0,0,0,.16); top:46px; left:38px; box-shadow:52px 40px 0 -2px rgba(0,0,0,.14); }
+  @keyframes bob{ to{ transform:translateY(-14px); } }
+  .shoot{ position:absolute; width:130px; height:2px; background:linear-gradient(90deg,transparent,#fff4e0); opacity:0; animation:shoot 7s linear infinite; }
+  .s1{ top:30vh; left:18%; } .s2{ top:70vh; left:50%; animation-delay:-3.5s; animation-duration:9s; } .s3{ top:100vh; left:8%; animation-delay:-6s; }
+  @keyframes shoot{ 0%{opacity:0; transform:translate(0,0) rotate(25deg);} 3%{opacity:1;} 12%{opacity:0; transform:translate(360px,170px) rotate(25deg);} 100%{opacity:0;} }
+
+  #speed{ position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0; transition:opacity .25s;
+    background-image:
+      linear-gradient(180deg,transparent,rgba(242,189,108,.5),transparent),
+      linear-gradient(180deg,transparent,rgba(240,233,218,.4),transparent),
+      linear-gradient(180deg,transparent,rgba(242,189,108,.4),transparent),
+      linear-gradient(180deg,transparent,rgba(240,233,218,.45),transparent),
+      linear-gradient(180deg,transparent,rgba(242,189,108,.5),transparent);
+    background-size:2px 140px,2px 200px,2px 110px,2px 170px,2px 140px;
+    background-position:8% 0,27% 0,71% 0,50% 0,92% 0; background-repeat:repeat-y;
+    animation:streak .4s linear infinite;
+    -webkit-mask-image:radial-gradient(ellipse at center,transparent 22%,black 80%); mask-image:radial-gradient(ellipse at center,transparent 22%,black 80%); }
+  #rocketWrap.boost ~ #speed{ opacity:1; }
+  @keyframes streak{ to{ background-position:8% 280px,27% 400px,71% 220px,50% 340px,92% 280px; } }
+
+  #rocketWrap svg{ animation:idle 2.8s ease-in-out infinite alternate; }
+  @keyframes idle{ to{ transform:translateY(-4px) rotate(1.2deg); } }
+  .flame-outer:after{ content:''; position:absolute; left:50%; top:16px; width:6px; height:70px; transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(242,189,108,.55),transparent); filter:blur(2px); animation:trail .5s ease-in-out infinite alternate; }
+  @keyframes trail{ from{ height:46px; opacity:.5; } to{ height:92px; opacity:.95; } }
+  #rocketWrap.shake{ animation:shake2 .08s linear infinite; }
+  @keyframes shake2{ 0%{ transform:translate(-50%,-50%) translateX(-2px);} 50%{ transform:translate(-50%,-50%) translateX(2px) translateY(1px);} 100%{ transform:translate(-50%,-50%) translateX(-1px);} }
+
+  .outro-text h1{ text-shadow:0 0 30px rgba(242,189,108,.35); }
+  #moonSky:after{ content:''; position:absolute; right:12%; top:14%; width:78px; height:78px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,#9cc9e8,#2f6fa8 60%,#14335c); box-shadow:0 0 36px 6px rgba(120,180,230,.35); }
+  #moonRocket:after{ content:''; position:absolute; left:50%; bottom:-6px; width:60px; height:14px; margin-left:-30px; border-radius:50%;
+    background:rgba(200,195,180,.5); filter:blur(5px); animation:dust 1.6s ease-out 2.6s both; }
+  @keyframes dust{ from{ transform:scale(.2); opacity:.9; } to{ transform:scale(3); opacity:0; } }
+  #orbitStars{ animation:twinkle 2.6s ease-in-out infinite alternate, drift2 40s linear infinite; }
+  @keyframes drift2{ to{ background-position:600px 300px; } }
+  #crashScene #ocean:before{ animation:waves 3s linear infinite; }
+  @keyframes waves{ to{ background-position:46px 0; } }
+
+  /* ---------- Broadcast overlay ---------- */
+  :root{ --acc:#8fd0ff; --red:#ff5a4d; }
+  #vignette{ background:linear-gradient(180deg,rgba(3,6,12,.72),transparent 24%,transparent 58%,rgba(3,6,12,.88)),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(3,6,12,.5) 100%); }
+  .lbl{ display:block; font-size:.64rem; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--cream-dim); }
+  .tickA,.tickB{ display:none; }
+  .cta{ padding:15px 30px; font-weight:600; font-size:.78rem; letter-spacing:.24em; text-transform:uppercase; color:#05080f; background:#fff;
+    border:1px solid #fff; cursor:pointer; transition:background .2s,color .2s,letter-spacing .25s; }
+  .cta:hover:not(:disabled){ background:transparent; color:#fff; letter-spacing:.3em; }
+  .cta:disabled{ opacity:.35; cursor:default; }
+  .cta:focus-visible,#answerBar :focus-visible{ outline:2px solid var(--acc); outline-offset:3px; }
+
+  #brand{ position:fixed; top:26px; left:28px; z-index:11; }
+  #brand b{ display:block; font-weight:600; font-size:1.05rem; letter-spacing:.42em; }
+  #brand span{ display:block; margin-top:4px; font-size:.62rem; letter-spacing:.22em; color:var(--cream-dim); }
+  #liveTag{ position:fixed; top:26px; right:28px; z-index:11; display:flex; align-items:center; gap:10px; font-size:.7rem; font-weight:600; letter-spacing:.24em; }
+  #liveTag i{ width:7px; height:7px; border-radius:50%; background:var(--red); animation:blink 1.4s ease-in-out infinite; }
+  #clock{ font-style:normal; font-weight:400; font-variant-numeric:tabular-nums; letter-spacing:.14em; padding-left:12px; border-left:1px solid var(--line); }
+
+  .tel{ position:fixed; bottom:28px; z-index:5; min-width:170px; padding-top:10px; border-top:1px solid rgba(255,255,255,.4); }
+  .tel.left{ left:28px; } .tel.right{ right:28px; text-align:right; }
+  .tel .num{ display:block; margin-top:2px; font-weight:300; font-size:2.6rem; line-height:1; font-variant-numeric:tabular-nums; }
+  .tel small{ margin-left:8px; font-size:.7rem; font-weight:500; letter-spacing:.2em; color:var(--cream-dim); }
+  #comms{ position:fixed; top:86px; left:28px; z-index:5; max-width:240px; padding-left:12px; border-left:2px solid var(--acc); font-size:.78rem; line-height:1.5; color:var(--cream-dim); }
+  #comms b{ display:block; margin-bottom:3px; font-size:.64rem; font-weight:600; letter-spacing:.22em; color:#fff; }
+  #stage:before{ content:'STAGE \00B7  '; color:var(--acc); }
+  #chat.ping{ animation:ping 1.2s ease-out; } @keyframes ping{ from{ color:#fff; } }
+
+  #questionBar{ position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:5; width:min(760px,86vw); text-align:center; }
+  #question{ font-weight:300; font-size:clamp(1.5rem,3.5vw,2.5rem); line-height:1.2; text-shadow:0 2px 24px rgba(0,0,0,.6); }
+  #dots{ position:relative; display:flex; justify-content:space-between; max-width:380px; margin:24px auto 0; }
+  #dots:before{ content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--line); }
+  .dot{ position:relative; width:9px; height:9px; border-radius:50%; background:#05080f; border:1px solid rgba(255,255,255,.55); transition:background .3s,box-shadow .3s; }
+  .dot.done{ background:#fff; border-color:#fff; }
+  .dot.current{ background:var(--acc); border-color:var(--acc); box-shadow:0 0 0 4px rgba(143,208,255,.22),0 0 14px var(--acc); }
+  .ticks{ display:flex; gap:3px; max-width:380px; margin:14px auto 0; }
+  .tick{ flex:1; height:2px; background:rgba(255,255,255,.2); transition:background .25s; }
+  .tick.on{ background:#fff; } .tick.low{ background:var(--red); animation:lowpulse .45s ease-in-out infinite alternate; }
+  @keyframes lowpulse{ to{ opacity:.35; } }
+
+  #feedback{ position:fixed; left:50%; bottom:164px; transform:translateX(-50%); z-index:5; font-weight:500; font-size:.8rem; letter-spacing:.2em;
+    text-transform:uppercase; white-space:nowrap; opacity:0; transition:opacity .25s; }
+  #feedback.show{ opacity:1; } #feedback.good{ color:var(--acc); } #feedback.bad{ color:#ff7b70; } #feedback .tier{ color:#fff; }
+  #answerBar{ position:fixed; left:50%; bottom:88px; transform:translateX(-50%); z-index:5; display:flex; width:min(580px,88vw); }
+  #answerBar input{ flex:1; min-width:0; padding:15px 18px; font-size:1.05rem; letter-spacing:.03em; color:#fff; background:rgba(3,6,12,.55);
+    border:1px solid rgba(255,255,255,.3); border-right:0; outline:none; backdrop-filter:blur(10px); transition:border-color .2s; }
+  #answerBar input::placeholder{ color:var(--cream-dim); } #answerBar input:focus{ border-color:var(--acc); }
+  #answerBar input.bad{ border-color:var(--red); animation:shake .32s; }
+  @keyframes shake{ 20%{transform:translateX(-7px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(3px);} }
+  #answerBar button{ padding:0 26px; font-weight:600; font-size:.74rem; letter-spacing:.24em; text-transform:uppercase; color:#05080f; background:#fff;
+    border:1px solid #fff; cursor:pointer; transition:background .2s; }
+  #answerBar button:disabled{ opacity:.35; cursor:default; } #answerBar button:not(:disabled):hover{ background:var(--acc); border-color:var(--acc); }
+
+  #reticle{ position:absolute; left:50%; top:26px; width:92px; height:92px; margin:-46px 0 0 -46px; pointer-events:none; animation:lock 2.6s ease-in-out infinite alternate;
+    background:
+      linear-gradient(#fff,#fff) 0 0/14px 1px no-repeat, linear-gradient(#fff,#fff) 0 0/1px 14px no-repeat,
+      linear-gradient(#fff,#fff) 100% 0/14px 1px no-repeat, linear-gradient(#fff,#fff) 100% 0/1px 14px no-repeat,
+      linear-gradient(#fff,#fff) 0 100%/14px 1px no-repeat, linear-gradient(#fff,#fff) 0 100%/1px 14px no-repeat,
+      linear-gradient(#fff,#fff) 100% 100%/14px 1px no-repeat, linear-gradient(#fff,#fff) 100% 100%/1px 14px no-repeat; }
+  #reticle:before{ content:''; position:absolute; left:100%; top:8px; width:18px; height:1px; background:#fff; }
+  #reticle:after{ content:'BEACON-1'; position:absolute; left:calc(100% + 24px); top:0; font-size:.6rem; font-weight:600; letter-spacing:.24em; white-space:nowrap; }
+  @keyframes lock{ from{ transform:scale(1.08); opacity:.6; } to{ transform:scale(.96); opacity:1; } }
+
+  #countdown{ position:fixed; top:30%; left:50%; z-index:9; font-weight:200; font-size:clamp(3.4rem,13vw,8rem); letter-spacing:.14em; white-space:nowrap; animation:cdpop .7s ease-out both; }
+  @keyframes cdpop{ from{ opacity:0; transform:translateX(-50%) scale(1.35); } to{ opacity:1; transform:translateX(-50%) scale(1); } }
+
+  .overlay{ position:fixed; inset:0; z-index:10; display:flex; align-items:flex-end; padding:0 clamp(28px,7vw,110px) 12vh;
+    background:linear-gradient(90deg,rgba(3,6,12,.82),rgba(3,6,12,.12) 70%); }
+  .hero{ max-width:580px; }
+  .hero .kicker{ margin-bottom:14px; font-size:.7rem; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:var(--acc); }
+  .hero h1{ margin:0; font-weight:200; font-size:clamp(2.8rem,9vw,6.4rem); letter-spacing:.16em; line-height:1; animation:rise 1.3s cubic-bezier(.2,.8,.2,1) both; }
+  .hero .rule{ height:1px; margin:22px 0; background:linear-gradient(90deg,#fff,transparent); transform-origin:left; animation:draw 1.4s .3s cubic-bezier(.2,.8,.2,1) both; }
+  .hero p{ margin:0 0 26px; max-width:46ch; font-size:1.05rem; line-height:1.6; font-weight:300; color:rgba(255,255,255,.8); }
+  .meta{ display:flex; gap:34px; margin-bottom:32px; } .meta b{ display:block; margin-top:4px; font-weight:400; font-size:1.25rem; }
+  .hint{ margin-top:16px; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--cream-dim); }
+  @keyframes rise{ from{ opacity:0; transform:translateY(16px); letter-spacing:.3em; } }
+  @keyframes draw{ from{ transform:scaleX(0); } }
+
+  .outro-text{ padding:34px 38px 38px; width:min(520px,86vw); text-align:left; background:rgba(3,6,12,.55); border:1px solid var(--line); backdrop-filter:blur(10px); }
+  .outro-text h1{ font-weight:200; letter-spacing:.12em; text-transform:uppercase; text-shadow:none; }
+  .outro-text p{ font-weight:300; }
+  .readout-row{ display:flex; gap:40px; margin:0 0 28px; padding-top:18px; border-top:1px solid var(--line); }
+  .readout .num{ display:block; font-weight:300; font-size:2.2rem; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -260,6 +316,8 @@
     <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
     <div id="ground"></div>
     <div id="pad"></div>
+    <div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div><div id="farMoon"></div>
+    <div class="shoot s1"></div><div class="shoot s2"></div><div class="shoot s3"></div>
   </div>
 </div>
 <div id="vignette"></div>
@@ -284,31 +342,30 @@
     <rect x="15" y="31" width="18" height="2" fill="#8d93a0" opacity="0.5"/>
   </svg>
   <div class="flame-outer"></div>
+  <div id="reticle"></div>
 </div>
 
-<div class="corner left plate hidden" id="feetCorner"><span class="tickA"></span><span class="tickB"></span>
-  <span class="lbl mono">FEET</span><span class="num mono" id="feet">0</span></div>
-<div class="corner right plate hidden" id="scoreCorner"><span class="tickA"></span><span class="tickB"></span>
-  <span class="lbl mono">SCORE</span><span class="num mono" id="score">0</span></div>
-
-<div id="questionBar" class="plate hidden"><span class="tickA"></span><span class="tickB"></span>
-  <div class="dots" id="dots"></div>
-  <div id="question"></div>
-  <div class="ticks" id="ticks"></div>
-</div>
-
+<div id="brand"><b>ASTRILLION</b><span>BEACON-1 &middot; LUNAR ASCENT</span></div>
+<div id="liveTag"><i></i>LIVE<em id="clock" class="hidden">T+ 00:00:00</em></div>
+<div id="feetCorner" class="tel left hidden"><span class="lbl">Altitude</span><span class="num"><span id="feet">0</span><small>FT</small></span></div>
+<div id="scoreCorner" class="tel right hidden"><span class="lbl">Score</span><span class="num"><span id="score">0</span><small>PTS</small></span></div>
+<div id="comms" class="hidden"><b id="stage"></b><span id="chat"></span></div>
+<div id="questionBar" class="hidden"><div id="question"></div><div class="dots" id="dots"></div><div class="ticks" id="ticks"></div></div>
+<div id="speed"></div>
+<div id="countdown" class="hidden"></div>
 <div id="feedback"></div>
-
 <div id="answerBar" class="hidden">
   <input type="text" id="answer" autocomplete="off" placeholder="Type an answer">
   <button id="submitBtn" disabled>Submit</button>
 </div>
 
 <div id="intro" class="overlay">
-  <div class="hero plate"><span class="tickA"></span><span class="tickB"></span>
-    <div class="kicker mono">ASTRILLION // ASCENT LOG</div>
-    <h1 class="disp">Astrillion</h1>
-    <p>Seven unknowns stand between the pad and orbit. Name anything that counts — the rarer the find, the higher you climb.</p>
+  <div class="hero">
+    <div class="kicker">Mission briefing</div>
+    <h1>ASTRILLION</h1>
+    <div class="rule"></div>
+    <p>The last beacon runs on rare ideas. Name what almost nobody else would &mdash; the rarer the answer, the hotter the burn. Seven relay stations stand between this pad and the Moon base.</p>
+    <div class="meta"><div><span class="lbl">Objective</span><b>Lunar beacon</b></div><div><span class="lbl">Relays</span><b>7</b></div><div><span class="lbl">Burn window</span><b>30 s</b></div></div>
     <button class="cta" id="startBtn" disabled>Begin ascent</button>
     <div class="hint" id="loadHint">Loading questions&hellip;</div>
   </div>
@@ -323,8 +380,8 @@
   </svg></div>
   <div id="moonSurface"></div>
   <div class="outro-text plate" id="moonText"><span class="tickA"></span><span class="tickB"></span>
-    <h1>Touchdown</h1>
-    <p>Clean landing. The crater field is quiet, and so is the radio — nothing left to do but look back at how far up that was.</p>
+    <h1>Beacon lit</h1>
+    <p>Touchdown in the Sea of Tranquility. Dust settles, the beacon flares to life, and across the dark every relay station answers at once. Someone out there heard you — and they’re sending coordinates.</p>
     <div class="readout-row">
       <div class="readout"><span class="num" id="moonFeet">0</span><span class="lbl">FEET REACHED</span></div>
       <div class="readout"><span class="num" id="moonScore">0</span><span class="lbl">SCORE</span></div>
@@ -345,8 +402,8 @@
     <div id="orbitBlink"></div>
   </div>
   <div class="outro-text plate" id="orbitText"><span class="tickA"></span><span class="tickB"></span>
-    <h1>Lost in orbit</h1>
-    <p>The burn cut off early. The rocket is still up there, drifting, out of reach of anything that could bring it home.</p>
+    <h1>Adrift in the dark</h1>
+    <p>The fuel ran dry a thousand miles short of the Moon. Now the beacon tumbles in silence, its red light blinking out a signal nobody is close enough to read — yet.</p>
     <div class="readout-row">
       <div class="readout"><span class="num" id="orbitFeet">0</span><span class="lbl">FEET REACHED</span></div>
       <div class="readout"><span class="num" id="orbitScore">0</span><span class="lbl">SCORE</span></div>
@@ -367,8 +424,8 @@
     </svg>
   </div>
   <div class="outro-text plate" id="crashText"><span class="tickA"></span><span class="tickB"></span>
-    <h1>Splashdown gone wrong</h1>
-    <p>That reentry came in too hot. The capsule went down in open water, well short of the pad.</p>
+    <h1>Signal lost</h1>
+    <p>The ascent stalled and gravity took the beacon back. It slipped under the waves, still pinging faintly from the deep. Somebody will hear it — someday.</p>
     <div class="readout-row">
       <div class="readout"><span class="num" id="crashFeet">0</span><span class="lbl">FEET REACHED</span></div>
       <div class="readout"><span class="num" id="crashScore">0</span><span class="lbl">SCORE</span></div>
@@ -428,6 +485,29 @@ async function loadPrompts() {
   return [...prompts.values()].filter(p => p.answers.size > 0);
 }
 
+
+// ---- v2: autocorrect, comms, launch sequence ----
+function lev(a,b){ const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function fuzzy(key,q){ let best=null,bs=0; for(const [k,v] of q.answers){ const sc=1-lev(key,k)/Math.max(key.length,k.length); if(sc>=0.8&&sc>bs){bs=sc;best=v;} } return best; }
+const STAGES=[[0,'LAUNCH PAD'],[.1,'TROPOSPHERE'],[.28,'STRATOSPHERE'],[.5,'MESOSPHERE'],[.72,'KARMAN LINE'],[.92,'DEEP SPACE']];
+function setStage(f){ let n=STAGES[0][1]; for(const [t,name] of STAGES) if(f>=t) n=name; $('stage').textContent=n; }
+function radio(t){ const c=$('chat'); c.textContent=t; c.classList.remove('ping'); void c.offsetWidth; c.classList.add('ping'); }
+const CHATTER={'False Start':'CONTROL: Weak burn. Barely a flicker.','Space Dust':'CONTROL: Clean ignition. Keep climbing.','Constellation':'CONTROL: Strong signal. Stars ahead.','Supernova':'CONTROL: That lit up every dial on the board.','Dark Matter':'CONTROL: Almost no one finds that. Incredible.','Once in a Lightyear':'CONTROL: Impossible. The beacon is singing.'};
+function launchSequence(){
+  const cd=$('countdown'), rw=$('rocketWrap'), bars=['questionBar','answerBar'];
+  bars.forEach(x=>$(x).classList.add('hidden')); cd.classList.remove('hidden'); rw.classList.add('shake');
+  const seq=['T-3','T-2','T-1','IGNITION']; let i=0;
+  return new Promise(res=>{ (function step(){
+    if(i>=seq.length){ cd.classList.add('hidden'); rw.classList.remove('shake'); rw.classList.add('boost'); setTimeout(()=>rw.classList.remove('boost'),900);
+      bars.forEach(x=>$(x).classList.remove('hidden')); return res(); }
+    cd.textContent=seq[i]; cd.style.animation='none'; void cd.offsetWidth; cd.style.animation=''; i++; setTimeout(step,i===4?900:700); })(); });
+}
+
+let clockId=null, tZero=0;
+function startClock(){ tZero=Date.now(); clearInterval(clockId); $('clock').classList.remove('hidden');
+  clockId=setInterval(()=>{ const t=Math.floor((Date.now()-tZero)/1000);
+    $('clock').textContent='T+ '+[t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'); },250); }
 // ---- State -------------------------------------------------------------
 let allPrompts = [], gameQuestions = [], qIndex = 0, score = 0, feet = 0;
 let timeLeft = 0, timerId = null, answered = false;
@@ -451,7 +531,7 @@ function fraction(){ return Math.min(feet / MAX_FEET_FOR_FULL_SPACE, 1); }
 function updateStats(prevFeet, prevScore){
   tween($('feet'), prevFeet ?? feet, feet);
   tween($('score'), prevScore ?? score, score);
-  const f = fraction();
+  const f = fraction(); setStage(f);
   $('world').style.transform = `translateY(${(WORLD_BASE + WORLD_RANGE*f).toFixed(2)}vh)`;
 }
 
@@ -514,7 +594,8 @@ function startGame(){
   $('world').style.transform = `translateY(${WORLD_BASE}vh)`;
   requestAnimationFrame(()=>{ $('world').style.transition = ''; });
   $('feet').textContent = '0'; $('score').textContent = '0';
-  showQuestion();
+  $('comms').classList.remove('hidden'); setStage(0); radio('CONTROL: Fuel loaded. Beacon armed. Stand by.');
+  launchSequence().then(()=>{ startClock(); showQuestion(); });
 }
 
 function showQuestion(){
@@ -545,7 +626,7 @@ function tick(){
   timeLeft--; renderTimer();
   if (timeLeft <= 0){
     clearInterval(timerId);
-    if (!answered){ showFeedback("Time's up", 'bad'); lockInput(); nextAfterDelay(); }
+    if (!answered){ showFeedback("Time's up", 'bad'); radio('CONTROL: Signal lost. Burn window closed.'); lockInput(); nextAfterDelay(); }
   }
 }
 function lockInput(){ answered = true; $('answer').disabled = true; $('submitBtn').disabled = true; }
@@ -564,7 +645,8 @@ function submitAnswer(){
   if (answered) return;
   const q = gameQuestions[qIndex];
   const key = normalize($('answer').value);
-  const hit = key && q.answers.get(key);
+  let hit = key && q.answers.get(key), fixed = null;
+  if (!hit && key){ const m = fuzzy(key,q); if (m){ hit = m; fixed = m.display; } }
   if (!hit){
     $('answer').classList.remove('bad'); void $('answer').offsetWidth; $('answer').classList.add('bad');
     showFeedback('Not a known answer — try another', 'bad');
@@ -574,7 +656,9 @@ function submitAnswer(){
   const prevFeet = feet, prevScore = score;
   const gained = hit.points, climb = feetForPoints(gained);
   score += gained; feet += climb;
-  showFeedback(`+${climb} ft · +${gained} pts`, 'good', hit.tier);
+  if (fixed) $('answer').value = fixed;
+  showFeedback(`+${climb} ft · +${gained} pts`, 'good', (fixed ? `autocorrected to “${fixed}” · ` : '') + hit.tier);
+  radio(CHATTER[hit.tier] || 'CONTROL: Copy that.');
   lockInput();
   $('rocketWrap').classList.add('boost');
   $('rocketWrap').classList.remove('hop'); void $('rocketWrap').offsetWidth; $('rocketWrap').classList.add('hop');
@@ -588,7 +672,7 @@ function endGame(){
   clearInterval(timerId);
   $('questionBar').classList.add('hidden');
   $('answerBar').classList.add('hidden');
-  $('feetCorner').classList.add('hidden');
+  $('feetCorner').classList.add('hidden'); $('comms').classList.add('hidden'); clearInterval(clockId); $('clock').classList.add('hidden');
   $('scoreCorner').classList.add('hidden');
   $('feedback').classList.remove('show');
   $('rocketWrap').classList.add('hidden');
