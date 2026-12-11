@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astrillian</title>
+<style>
+  :root {
+    --sky: 0;          /* 0 = daytime, 1 = deep space; set by JS */
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background: linear-gradient(
+      hsl(205 80% calc(70% - var(--sky) * 66%)),
+      hsl(225 60% calc(40% - var(--sky) * 36%))
+    );
+    transition: background 0.8s ease;
+    overflow: hidden;
+  }
+  #stars {
+    position: fixed; inset: 0; pointer-events: none;
+    opacity: var(--sky);
+    transition: opacity 0.8s ease;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+      radial-gradient(2px 2px at 40% 80%, #fff, transparent),
+      radial-gradient(1px 1px at 85% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 70%, #fff, transparent);
+    background-size: 300px 300px;
+  }
+  .app {
+    position: relative; height: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    max-width: 960px; margin: 0 auto; padding: 20px;
+    gap: 20px;
+  }
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
+  }
+
+  /* Rocket track */
+  .track {
+    position: relative; border-left: 2px dashed rgba(255,255,255,0.5);
+    margin-left: 20px;
+  }
+  .rocket {
+    position: absolute; left: -22px; bottom: 0;
+    width: 44px; height: 70px;
+    transition: bottom 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .feet-label {
+    position: absolute; left: 36px; font-weight: 700; font-size: 14px;
+    transform: translateY(50%);
+    white-space: nowrap;
+  }
+  .stats { display: flex; gap: 16px; font-size: 18px; margin-bottom: 8px; }
+  .stats b { font-size: 26px; }
+
+  /* Play area */
+  .panel {
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    background: rgba(0,0,0,0.25); border-radius: 16px; padding: 24px;
+  }
+  .timer-bar { height: 10px; background: rgba(255,255,255,0.2); border-radius: 6px; overflow: hidden; }
+  .timer-fill { height: 100%; width: 100%; background: #ffd34d; transition: width 1s linear; }
+  .timer-text { font-variant-numeric: tabular-nums; font-size: 14px; opacity: 0.85; }
+  .question { font-size: 24px; font-weight: 600; min-height: 70px; }
+  .meta { opacity: 0.8; font-size: 14px; }
+  input[type=text] {
+    font-size: 18px; padding: 12px 14px; border-radius: 10px;
+    border: 2px solid transparent; outline: none; width: 100%;
+  }
+  input[type=text].bad { border-color: #ff6b6b; animation: shake .3s; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  button {
+    font-size: 18px; padding: 12px; border: 0; border-radius: 10px;
+    background: #ffd34d; color: #111; font-weight: 700; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .feedback { min-height: 24px; font-weight: 600; }
+  .hidden { display: none !important; }
+  .end h1 { margin: 0 0 8px; font-size: 32px; }
+  .end p { margin: 4px 0; font-size: 18px; }
+  .intro { text-align: center; }
+  .intro h1 { font-size: 40px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<div class="app">
+  <div>
+    <div class="stats">
+      <div>Feet <br><b id="feet">0</b></div>
+      <div>Score <br><b id="score">0</b></div>
+    </div>
+    <div class="track" id="track">
+      <div class="rocket" id="rocket">
+        <svg viewBox="0 0 44 70" width="44" height="70">
+          <path d="M22 2 C34 18 36 40 34 56 L10 56 C8 40 10 18 22 2Z" fill="#e8ecf5"/>
+          <circle cx="22" cy="28" r="6" fill="#3aa0ff"/>
+          <path d="M10 46 L2 60 L12 56Z M34 46 L42 60 L32 56Z" fill="#ff6b6b"/>
+          <path d="M16 56 L22 70 L28 56Z" fill="#ffb13b"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div id="intro" class="intro">
+      <h1>Astrillian</h1>
+      <p>Seven questions. Name an answer before the timer runs out. Rarer answers launch you higher.</p>
+      <button id="startBtn">Launch</button>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="meta" id="qcount"></div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-text" id="timerText"></div>
+      <div class="question" id="question"></div>
+      <input type="text" id="answer" autocomplete="off" placeholder="Type an answer">
+      <button id="submitBtn" disabled>Submit</button>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="end" class="end hidden">
+      <h1>Mission complete</h1>
+      <p>Altitude: <b id="finalFeet">0</b> ft</p>
+      <p>Score: <b id="finalScore">0</b></p>
+      <button id="againBtn">Launch again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Config ----------------------------------------------------------
+const QUESTIONS_FILE = '3v75djskw90ln2.csv';
+const QUESTIONS_PER_GAME = 7;
+const SECONDS_PER_QUESTION = 30;
+const MAX_FEET_FOR_FULL_SPACE = 2100;   // 7 questions x 300 ft max
+const TIER_POINTS = {
+  'False Start': 10,
+  'Space Dust': 20,
+  'Constellation': 40,
+  'Supernova': 60,
+  'Dark Matter': 80,
+  'Once in a Lightyear': 100
+};
+const feetForPoints = pts => pts * 3;   // 10 pts -> 30 ft, 100 pts -> 300 ft
+
+// ---- CSV parsing -----------------------------------------------------
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else if (c !== '\r') field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+// Lowercase, strip accents, punctuation and spaces so "Proton Mail" matches "protonmail"
+const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                        .toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// ---- Load questions --------------------------------------------------
+async function loadPrompts() {
+  const res = await fetch(`${QUESTIONS_FILE}?v=${Date.now()}`);
+  if (!res.ok) throw new Error('Could not load questions file');
+  const rows = parseCSV(await res.text());
+  const header = rows[0].map(h => h.trim());
+  const idx = {
+    id: header.indexOf('prompt_id'), prompt: header.indexOf('prompt'),
+    answer: header.indexOf('answer'), tier: header.indexOf('tier')
+  };
+  const prompts = new Map();
+  for (const r of rows.slice(1)) {
+    if (r.length < 4) continue;
+    const id = r[idx.id];
+    if (!prompts.has(id)) {
+      prompts.set(id, { id, prompt: r[idx.prompt], answers: new Map() });
+    }
+    const key = normalize(r[idx.answer]);
+    if (key && !prompts.get(id).answers.has(key)) {
+      prompts.get(id).answers.set(key, {
+        display: r[idx.answer],
+        tier: r[idx.tier].trim(),
+        points: TIER_POINTS[r[idx.tier].trim()] ?? 10
+      });
+    }
+  }
+  return [...prompts.values()].filter(p => p.answers.size > 0);
+}
+
+// ---- Game state ------------------------------------------------------
+let allPrompts = [];
+let gameQuestions = [];
+let qIndex = 0, score = 0, feet = 0;
+let timeLeft = 0, timerId = null, answered = false;
+
+const $ = id => document.getElementById(id);
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function setSky() {
+  const fraction = Math.min(feet / MAX_FEET_FOR_FULL_SPACE, 1);
+  document.documentElement.style.setProperty('--sky', fraction.toFixed(3));
+}
+
+function updateStats() {
+  $('feet').textContent = feet;
+  $('score').textContent = score;
+  setSky();
+  // Track height scales to the max altitude so the rocket visibly climbs
+  const trackHeight = $('track').clientHeight - 70;
+  const pos = Math.min(feet / MAX_FEET_FOR_FULL_SPACE, 1) * trackHeight;
+  $('rocket').style.bottom = pos + 'px';
+}
+
+function startGame() {
+  gameQuestions = shuffle([...allPrompts]).slice(0, QUESTIONS_PER_GAME);
+  qIndex = 0; score = 0; feet = 0;
+  $('intro').classList.add('hidden');
+  $('end').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  updateStats();
+  showQuestion();
+}
+
+function showQuestion() {
+  if (qIndex >= gameQuestions.length) return endGame();
+  answered = false;
+  const q = gameQuestions[qIndex];
+  $('qcount').textContent = `Question ${qIndex + 1} of ${QUESTIONS_PER_GAME}`;
+  $('question').textContent = q.prompt;
+  $('answer').value = '';
+  $('answer').classList.remove('bad');
+  $('answer').disabled = false;
+  $('submitBtn').disabled = true;
+  $('feedback').textContent = '';
+  $('timerFill').style.transition = 'none';
+  $('timerFill').style.width = '100%';
+  requestAnimationFrame(() => {
+    $('timerFill').style.transition = 'width 1s linear';
+  });
+  timeLeft = SECONDS_PER_QUESTION;
+  renderTimer();
+  clearInterval(timerId);
+  timerId = setInterval(tick, 1000);
+  $('answer').focus();
+}
+
+function renderTimer() {
+  $('timerText').textContent = `${timeLeft}s left`;
+  $('timerFill').style.width = (timeLeft / SECONDS_PER_QUESTION * 100) + '%';
+}
+
+function tick() {
+  timeLeft--;
+  renderTimer();
+  if (timeLeft <= 0) {
+    clearInterval(timerId);
+    if (!answered) {
+      $('feedback').textContent = 'Time is up.';
+      lockInput();
+      nextAfterDelay();
+    }
+  }
+}
+
+function lockInput() {
+  answered = true;
+  $('answer').disabled = true;
+  $('submitBtn').disabled = true;
+}
+
+function nextAfterDelay() {
+  setTimeout(() => { qIndex++; showQuestion(); }, 1400);
+}
+
+function checkInput() {
+  const raw = $('answer').value;
+  $('submitBtn').disabled = normalize(raw).length === 0;
+}
+
+function submitAnswer() {
+  if (answered) return;
+  const q = gameQuestions[qIndex];
+  const key = normalize($('answer').value);
+  const hit = key && q.answers.get(key);
+  if (!hit) {
+    // Not a valid answer: do not submit, let the player try again
+    $('answer').classList.remove('bad');
+    void $('answer').offsetWidth;
+    $('answer').classList.add('bad');
+    $('feedback').textContent = 'Not on the list. Try another.';
+    $('feedback').style.color = '#ff9b9b';
+    return;
+  }
+  answered = true;
+  clearInterval(timerId);
+  const gained = hit.points;
+  const climb = feetForPoints(gained);
+  score += gained;
+  feet += climb;
+  $('feedback').style.color = '#9bffb0';
+  $('feedback').textContent = `+${climb} ft  •  +${gained} points  (${hit.tier})`;
+  lockInput();
+  updateStats();
+  nextAfterDelay();
+}
+
+function endGame() {
+  clearInterval(timerId);
+  $('game').classList.add('hidden');
+  $('end').classList.remove('hidden');
+  $('finalFeet').textContent = feet;
+  $('finalScore').textContent = score;
+}
+
+// ---- Wiring ----------------------------------------------------------
+$('answer').addEventListener('input', checkInput);
+$('answer').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+$('submitBtn').addEventListener('click', submitAnswer);
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+window.addEventListener('resize', updateStats);
+
+loadPrompts().then(p => {
+  allPrompts = p;
+  $('startBtn').disabled = false;
+}).catch(err => {
+  $('intro').innerHTML = `<p>Could not load questions. Run this from a web server (for example GitHub Pages or <code>python -m http.server</code>).</p>`;
+  console.error(err);
+});
+$('startBtn').disabled = true;
+</script>
+</body>
+</html>
