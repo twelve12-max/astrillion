@@ -160,7 +160,7 @@
   #ripple.go{ animation:ripple 1s ease-out forwards; }
   @keyframes ripple{ 0%{ transform:translate(-50%,0) scale(0); opacity:0.8;} 100%{ transform:translate(-50%,0) scale(14); opacity:0; } }
 
-  .hidden{ display:none !important; }
+  .hidden{ opacity:0 !important; pointer-events:none !important; }
 
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
@@ -172,7 +172,7 @@
   .nebula{ position:absolute; border-radius:50%; filter:blur(64px); pointer-events:none; animation:breathe 12s ease-in-out infinite alternate; }
   .n1{ width:60vw; height:46vh; top:44vh; left:-12vw; background:rgba(214,72,128,.26); }
   .n2{ width:54vw; height:42vh; top:82vh; right:-10vw; background:rgba(255,140,80,.2); animation-delay:-5s; }
-  .n3{ width:50vw; height:40vh; top:14vh; left:30vw; background:rgba(60,150,210,.28); animation-delay:-9s; }
+  .n3{ width:50vw; height:40vh; top:14vh; left:30vw; background:rgba(80,100,200,.2); animation-delay:-9s; }
   @keyframes breathe{ to{ transform:scale(1.25) translateX(4vw); opacity:.65; } }
   #farMoon{ position:absolute; top:24vh; left:66%; width:150px; height:150px; border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#f4efe2,#b8b2a2 55%,#6f6a60);
@@ -217,7 +217,7 @@
   @keyframes waves{ to{ background-position:46px 0; } }
 
   /* ---------- Broadcast overlay ---------- */
-  :root{ --acc:#5ee6d0; --red:#ff5a4d; }
+  :root{ --acc:#ffb36b; --red:#ff5a4d; }
   #vignette{ background:linear-gradient(180deg,rgba(3,6,12,.72),transparent 24%,transparent 58%,rgba(3,6,12,.88)),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(3,6,12,.5) 100%); }
   .lbl{ display:block; font-size:.64rem; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--cream-dim); }
   .tickA,.tickB{ display:none; }
@@ -249,7 +249,7 @@
   #dots:before{ content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--line); }
   .dot{ position:relative; width:9px; height:9px; border-radius:50%; background:#05080f; border:1px solid rgba(255,255,255,.55); transition:background .3s,box-shadow .3s; }
   .dot.done{ background:#fff; border-color:#fff; }
-  .dot.current{ background:var(--acc); border-color:var(--acc); box-shadow:0 0 0 4px rgba(94,230,208,.22),0 0 14px var(--acc); }
+  .dot.current{ background:var(--acc); border-color:var(--acc); box-shadow:0 0 0 4px rgba(255,179,107,.22),0 0 14px var(--acc); }
   .ticks{ display:flex; gap:3px; max-width:380px; margin:14px auto 0; }
   .tick{ flex:1; height:2px; background:rgba(255,255,255,.2); transition:background .25s; }
   .tick.on{ background:#fff; } .tick.low{ background:var(--red); animation:lowpulse .45s ease-in-out infinite alternate; }
@@ -326,6 +326,51 @@
   @keyframes plume{ 0%{ opacity:0; transform:scale(.4); } 35%{ opacity:.95; transform:scale(1); } 100%{ opacity:0; transform:scale(1.9) translateY(-24px); } }
   .flame-outer{ width:20px; height:34px; }
   #reticle{ top:58px; width:110px; height:110px; margin:-55px 0 0 -55px; }
+
+  /* ---------- State-driven motion ---------- */
+  #questionBar,#answerBar,.tel,#comms,#clock,#intro,#rocketWrap,#countdown{ transition:opacity .7s ease; }
+  .hero .kicker{ color:var(--cream-dim); }
+  .outro{ animation:fadeIn 1.4s ease both; } @keyframes fadeIn{ from{ opacity:0; } }
+  .outro.out{ opacity:0 !important; transition:opacity .8s; animation:none; }
+
+  @property --fs{ syntax:'<number>'; inherits:false; initial-value:0; }
+  .flame-outer{ --fs:0; transform-origin:50% 0; animation:fl .38s ease-in-out infinite alternate; transition:--fs .7s ease; }
+  @keyframes fl{ from{ transform:scale(calc(var(--fs)*.92),calc(var(--fs)*.82)); } to{ transform:scale(calc(var(--fs)*1.04),calc(var(--fs)*1.15)); } }
+  #rocketWrap.lit .flame-outer{ --fs:.5; }
+  #rocketWrap.boost .flame-outer{ --fs:1.7; transform:none; animation-duration:.12s; transition-duration:.25s; }
+  #rocketWrap svg{ animation:none; } #rocketWrap.lit svg{ animation:idle 2.8s ease-in-out infinite alternate; }
+  #reticle{ opacity:0; animation:none; transition:opacity .6s; }
+  #rocketWrap.tracking #reticle{ opacity:1; animation:lockon .9s cubic-bezier(.2,.8,.2,1); }
+  @keyframes lockon{ from{ transform:scale(2.6); opacity:0; } }
+
+  #plume{ transform-origin:50% 85%; }
+  #plume:before{ content:''; position:absolute; inset:-50px -150px; filter:blur(20px);
+    background:radial-gradient(ellipse 18% 50% at 18% 70%,rgba(150,140,150,.7),transparent 70%),radial-gradient(ellipse 18% 50% at 82% 70%,rgba(150,140,150,.7),transparent 70%),radial-gradient(ellipse 26% 55% at 50% 55%,rgba(210,200,205,.75),transparent 70%); }
+  #plume.vent{ animation:vent 4s ease-out forwards; } #plume.go{ animation:plumeBig 9s ease-out forwards; }
+  @keyframes vent{ 0%{ opacity:0; transform:scale(.4); } 40%{ opacity:.4; transform:scale(.8); } 100%{ opacity:0; transform:scale(1.2) translateY(-10px); } }
+  @keyframes plumeBig{ 0%{ opacity:0; transform:scale(.4); } 16%{ opacity:1; transform:scale(1.5); } 60%{ opacity:.8; transform:scale(2.5) translateY(-10px); } 100%{ opacity:0; transform:scale(3.3) translateY(-30px); } }
+  #blast{ position:absolute; left:50%; top:calc(460vh + 44px - 70px); width:900px; height:240px; margin-left:-450px; opacity:0; pointer-events:none; mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 70%,rgba(255,190,100,.95),rgba(255,110,50,.45) 35%,transparent 70%); }
+  #blast.go{ animation:blast 2.8s ease-out; } @keyframes blast{ 12%{ opacity:1; } 100%{ opacity:0; } }
+  #viewport.rumble{ animation:rumble .08s linear 22; } @keyframes rumble{ 0%{ transform:translate(-2px,1px); } 50%{ transform:translate(2px,-1px); } 100%{ transform:translate(-1px,-2px); } }
+  .arm{ transition:transform 1.6s cubic-bezier(.5,0,.2,1); } #site.go .arm{ transform:translateX(-34px); }
+  #sun{ animation:sunrise 9s ease-out both; } @keyframes sunrise{ from{ transform:translateY(110px) scale(.8); opacity:.3; } }
+  .bird{ position:absolute; top:calc(460vh - 18vh); left:-5%; width:16px; height:7px; border-top:2px solid #3a2a44; border-radius:50% 50% 0 0;
+    animation:glide 26s linear infinite,flap .45s ease-in-out infinite alternate; }
+  .b2{ top:calc(460vh - 24vh); animation-delay:-9s,0s; } .b3{ top:calc(460vh - 14vh); animation-duration:34s,.5s; animation-delay:-17s,0s; }
+  @keyframes glide{ to{ transform:translateX(112vw); } } @keyframes flap{ to{ height:2px; } }
+
+  #question.swap{ animation:qin .6s cubic-bezier(.2,.8,.2,1); } @keyframes qin{ from{ opacity:0; transform:translateY(10px); filter:blur(4px); } }
+  #feedback.show{ animation:fbpop .45s cubic-bezier(.2,.9,.3,1.3); } @keyframes fbpop{ from{ transform:translateX(-50%) translateY(10px) scale(.9); } }
+  .dot.current{ animation:dotin .6s ease-out; } @keyframes dotin{ from{ transform:scale(.4); } 60%{ transform:scale(1.5); } }
+  #feet.pop,#score.pop{ display:inline-block; animation:numpop .5s ease-out; } @keyframes numpop{ 40%{ transform:scale(1.18); color:var(--acc); } }
+  #stage.bump{ animation:bump 1.2s ease-out; } @keyframes bump{ from{ color:var(--acc); letter-spacing:.4em; } }
+
+  #moonRocket:before{ content:''; position:absolute; left:50%; top:100%; width:12px; height:46px; margin-left:-6px; transform-origin:top; filter:blur(1.5px);
+    background:linear-gradient(180deg,#ffe2a8,rgba(255,138,61,.6),transparent); animation:retro 2.8s ease-out both; }
+  @keyframes retro{ 0%{ transform:scaleY(1.4); } 85%{ transform:scaleY(1.1); opacity:1; } 100%{ transform:scaleY(0); opacity:0; } }
+  #crashRocket.falling:before{ content:''; position:absolute; left:50%; bottom:100%; width:10px; height:120px; margin-left:-5px; filter:blur(3px);
+    background:linear-gradient(0deg,rgba(255,140,60,.8),rgba(120,120,130,.5),transparent); }
 </style>
 </head>
 <body>
@@ -335,7 +380,7 @@
   <g id="rkt">
     <path d="M13 135L6 150H12L15 140ZM31 135L38 150H32L29 140Z" fill="#2b3040" transform="translate(0 -8)"/>
     <rect x="11" y="89" width="22" height="46" fill="url(#hullG)"/>
-    <rect x="11" y="100" width="22" height="2" fill="#5ee6d0"/>
+    <rect x="11" y="100" width="22" height="2" fill="#ff8a3d"/>
     <text transform="translate(25 128) rotate(-90)" font-size="5.2" font-weight="600" letter-spacing="1.3" fill="#1b2130" font-family="Barlow,sans-serif">ASTRILLION</text>
     <rect x="10.5" y="80" width="23" height="9" fill="url(#darkG)"/>
     <rect x="11" y="50" width="22" height="30" fill="url(#hullG)"/>
@@ -359,13 +404,14 @@
       <rect x="190" y="225" width="48" height="195" fill="url(#lat)"/>
       <path d="M190 225V420M238 225V420" stroke="#6a7290" stroke-width="4"/><path d="M214 225V190" stroke="#8a92ac" stroke-width="2"/>
       <circle class="bl" cx="214" cy="187" r="3.5" fill="#ff4b3e"/>
-      <g fill="#7c849f"><rect x="238" y="262" width="40" height="4"/><rect x="238" y="305" width="40" height="4"/><rect x="238" y="348" width="44" height="4"/></g>
+      <g class="arm" fill="#7c849f"><rect x="238" y="262" width="40" height="4"/><rect x="238" y="305" width="40" height="4"/><rect x="238" y="348" width="44" height="4"/></g>
       <path d="M440 372V420M478 372V420" stroke="#3f455a" stroke-width="7"/>
       <ellipse cx="459" cy="362" rx="34" ry="20" fill="#6b738d"/><ellipse cx="450" cy="356" rx="14" ry="7" fill="#aab3cc" opacity=".45"/>
       <path d="M262 420V404H382V420Z" fill="#2c303f"/><rect x="256" y="397" width="130" height="8" fill="#6e7690"/><rect x="256" y="397" width="130" height="1.5" fill="#ffb98a"/>
       <rect x="0" y="414" width="640" height="6" fill="#1b1d28"/>
     </svg>
-    <div id="plume"></div>
+    <div id="plume"></div><div id="blast"></div>
+    <i class="bird b1"></i><i class="bird b2"></i><i class="bird b3"></i>
     <div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div><div id="farMoon"></div>
     <div class="shoot s1"></div><div class="shoot s2"></div><div class="shoot s3"></div>
   </div>
@@ -513,20 +559,23 @@ function lev(a,b){ const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
 function fuzzy(key,q){ let best=null,bs=0; for(const [k,v] of q.answers){ const sc=1-lev(key,k)/Math.max(key.length,k.length); if(sc>=0.8&&sc>bs){bs=sc;best=v;} } return best; }
 const STAGES=[[0,'LAUNCH PAD'],[.1,'TROPOSPHERE'],[.28,'STRATOSPHERE'],[.5,'MESOSPHERE'],[.72,'KARMAN LINE'],[.92,'DEEP SPACE']];
-function setStage(f){ let n=STAGES[0][1]; for(const [t,name] of STAGES) if(f>=t) n=name; $('stage').textContent=n; }
+function setStage(f){ let n=STAGES[0][1]; for(const [t,name] of STAGES) if(f>=t) n=name; if($('stage').textContent!==n){ $('stage').textContent=n; const st=$('stage'); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump'); } }
 function radio(t){ const c=$('chat'); c.textContent=t; c.classList.remove('ping'); void c.offsetWidth; c.classList.add('ping'); }
 const CHATTER={'False Start':'CONTROL: Weak burn. Barely a flicker.','Space Dust':'CONTROL: Clean ignition. Keep climbing.','Constellation':'CONTROL: Strong signal. Stars ahead.','Supernova':'CONTROL: That lit up every dial on the board.','Dark Matter':'CONTROL: Almost no one finds that. Incredible.','Once in a Lightyear':'CONTROL: Impossible. The beacon is singing.'};
 function launchSequence(){
   const cd=$('countdown'), rw=$('rocketWrap'), bars=['questionBar','answerBar'];
-  bars.forEach(x=>$(x).classList.add('hidden')); cd.classList.remove('hidden'); rw.classList.add('shake'); const pl=$('plume'); pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
+  bars.forEach(x=>$(x).classList.add('hidden')); cd.classList.remove('hidden'); rw.classList.add('shake'); fx('plume','vent');
   const seq=['T-3','T-2','T-1','IGNITION']; let i=0;
   return new Promise(res=>{ (function step(){
-    if(i>=seq.length){ cd.classList.add('hidden'); rw.classList.remove('shake'); rw.classList.add('boost'); setTimeout(()=>rw.classList.remove('boost'),900);
+    if(i>=seq.length){ cd.classList.add('hidden'); rw.classList.remove('shake'); rw.classList.add('tracking'); $('site').classList.add('go');
       bars.forEach(x=>$(x).classList.remove('hidden')); return res(); }
     cd.textContent=seq[i]; cd.style.animation='none'; void cd.offsetWidth; cd.style.animation=''; i++; setTimeout(step,i===4?900:700); })(); });
 }
 
-let clockId=null, tZero=0;
+let clockId=null, tZero=0, lifted=false;
+function fx(id,c){ const e=$(id); e.className=''; void e.offsetWidth; e.classList.add(c); }
+function liftoff(){ fx('plume','go'); fx('blast','go'); const v=$('viewport'); v.classList.remove('rumble'); void v.offsetWidth; v.classList.add('rumble');
+  $('world').style.transition='transform 2.4s cubic-bezier(.5,0,.3,1)'; setTimeout(()=>{ $('world').style.transition=''; },2500); }
 function startClock(){ tZero=Date.now(); clearInterval(clockId); $('clock').classList.remove('hidden');
   clockId=setInterval(()=>{ const t=Math.floor((Date.now()-tZero)/1000);
     $('clock').textContent='T+ '+[t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'); },250); }
@@ -551,6 +600,7 @@ function tween(el, from, to, dur=600){
 function fraction(){ return Math.min(feet / MAX_FEET_FOR_FULL_SPACE, 1); }
 
 function updateStats(prevFeet, prevScore){
+  ['feet','score'].forEach(id=>{ const e=$(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); });
   tween($('feet'), prevFeet ?? feet, feet);
   tween($('score'), prevScore ?? score, score);
   const f = fraction(); setStage(f);
@@ -592,8 +642,8 @@ function spawnBurst(){
   }
 }
 
-function hideAllOutros(){
-  ['moonScene','orbitScene','crashScene'].forEach(id => { $(id).style.display = 'none'; });
+function hideAllOutros(){ ['moonScene','orbitScene','crashScene'].forEach(id=>{ const e=$(id); if(e.style.display==='block'){ e.classList.add('out'); setTimeout(()=>{ e.style.display='none'; e.classList.remove('out'); resetOutros(); },850); } else e.style.display='none'; }); }
+function resetOutros(){
   $('moonText').classList.remove('show');
   $('orbitText').classList.remove('show');
   $('crashText').classList.remove('show');
@@ -603,21 +653,20 @@ function hideAllOutros(){
 
 function startGame(){
   gameQuestions = shuffle([...allPrompts]).slice(0, QUESTIONS_PER_GAME);
-  qIndex = 0; score = 0; feet = 0;
+  qIndex = 0; score = 0; feet = 0; lifted = false; $('rocketWrap').classList.remove('lit','boost','tracking'); $('site').classList.remove('go');
   $('intro').classList.add('hidden');
   hideAllOutros();
   $('feetCorner').classList.remove('hidden');
   $('scoreCorner').classList.remove('hidden');
-  $('questionBar').classList.remove('hidden');
-  $('answerBar').classList.remove('hidden');
   buildDots();
   $('rocketWrap').classList.remove('hidden');
-  $('world').style.transition = 'none';
+  const wasUp = !!$('world').style.transform && $('world').style.transform !== `translateY(${WORLD_BASE}vh)`;
+  $('world').style.transition = 'transform 2.4s cubic-bezier(.6,0,.25,1)';
   $('world').style.transform = `translateY(${WORLD_BASE}vh)`;
-  requestAnimationFrame(()=>{ $('world').style.transition = ''; });
+  setTimeout(()=>{ $('world').style.transition = ''; }, wasUp ? 2500 : 50);
   $('feet').textContent = '0'; $('score').textContent = '0';
   $('comms').classList.remove('hidden'); setStage(0); radio('CONTROL: Fuel loaded. Beacon armed. Stand by.');
-  launchSequence().then(()=>{ startClock(); showQuestion(); });
+  setTimeout(()=>launchSequence().then(()=>{ startClock(); showQuestion(); }), wasUp ? 2500 : 300);
 }
 
 function showQuestion(){
@@ -633,6 +682,7 @@ function showQuestion(){
   renderTimer();
   clearInterval(timerId);
   timerId = setInterval(tick, 1000);
+  $('question').classList.remove('swap'); void $('question').offsetWidth; $('question').classList.add('swap');
   $('answer').focus();
 }
 
@@ -682,11 +732,11 @@ function submitAnswer(){
   showFeedback(`+${climb} ft · +${gained} pts`, 'good', (fixed ? `autocorrected to “${fixed}” · ` : '') + hit.tier);
   radio(CHATTER[hit.tier] || 'CONTROL: Copy that.');
   lockInput();
-  $('rocketWrap').classList.add('boost');
+  $('rocketWrap').classList.add('lit','boost'); if (!lifted){ lifted = true; liftoff(); }
   $('rocketWrap').classList.remove('hop'); void $('rocketWrap').offsetWidth; $('rocketWrap').classList.add('hop');
   updateStats(prevFeet, prevScore);
   spawnBurst();
-  setTimeout(()=>$('rocketWrap').classList.remove('boost'), 900);
+  setTimeout(()=>$('rocketWrap').classList.remove('boost'), 1500);
   nextAfterDelay();
 }
 
@@ -699,9 +749,7 @@ function endGame(){
   $('feedback').classList.remove('show');
   $('rocketWrap').classList.add('hidden');
 
-  if (score >= 500) playMoonLanding();
-  else if (score >= 300) playLostInOrbit();
-  else playCrashLanding();
+  setTimeout(()=>{ if (score >= 500) playMoonLanding(); else if (score >= 300) playLostInOrbit(); else playCrashLanding(); }, 700);
 }
 
 function fillOutroStats(prefix){
