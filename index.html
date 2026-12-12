@@ -860,7 +860,7 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // ---- Config ----------------------------------------------------------
 const QUESTIONS_FILE = '3v75djskw90ln2.csv';
@@ -1422,8 +1422,8 @@ function mpHostHandleMessage(fromId, msg){
 
 /* ---- GitHub Pages multiplayer: a six digit code maps to a PeerJS ID ---- */
 function genRoomCode(){
-  const bytes=new Uint8Array(6); crypto.getRandomValues(bytes);
-  return Array.from(bytes,n=>String(n%10)).join('');
+  const value=new Uint32Array(1); crypto.getRandomValues(value);
+  return String(value[0] % 1000000).padStart(6,'0');
 }
 function resetMpBusyButtons(){
   $('hostRoomBtn').disabled=false; $('hostRoomBtn').textContent='Host Room';
@@ -1467,7 +1467,7 @@ function startHosting(attempt=0){
   peer.on('error',err=>{
     console.error('Astrillion host PeerJS error',err);
     if(settled)return;
-    if(err&&err.type==='unavailable-id'&&attempt<4){ settled=true; clearTimeout(giveUp); mpDiscardPeer(); setTimeout(()=>startHosting(attempt+1),350); return; }
+    if(err&&err.type==='unavailable-id'&&attempt<5){ settled=true; clearTimeout(giveUp); mpDiscardPeer(); setTimeout(()=>startHosting(attempt+1),350); return; }
     settled=true; clearTimeout(giveUp); resetMpBusyButtons();
     mpError('mpMenuError','Could not open the room ('+(err&&err.type||'connection error')+'). Check internet access and try again.');
     mpDiscardPeer();
@@ -1480,9 +1480,9 @@ function startJoining(code,attempt=0){
     if(settled)return; settled=true; resetMpBusyButtons();
     mpError('mpJoinError',peerReady
       ? 'The room did not connect. Check the six digit code, host status, and network settings.'
-      : 'Matchmaking did not answer. Check that this browser can reach PeerJS, then try again.');
+      : 'Room not found. Check the six digit code and try again.');
     mpDiscardPeer();
-  },20000);
+  },10000);
   const retryOrFail=(reason)=>{
     if(settled)return;
     if(attempt<2){ settled=true; clearTimeout(giveUp); mpDiscardPeer(); setTimeout(()=>startJoining(code,attempt+1),500); return; }
@@ -1530,7 +1530,16 @@ function startJoining(code,attempt=0){
   });
 }
 function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
-if(location.hash === '#mp'){
+const roomInvite = location.hash.match(/^#room=(\d{6})$/);
+if(roomInvite){
+  const code=roomInvite[1];
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  setTimeout(()=>{
+    showMp('mpJoin'); $('mpCodeInput').value=code; mpLeaving=false;
+    $('mpJoinBtn').disabled=true; $('mpJoinBtn').textContent='Connecting…';
+    startJoining(code);
+  },120);
+} else if(location.hash === '#mp'){
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   setTimeout(openMpMenu, 120);
 }
@@ -1688,7 +1697,13 @@ function mpHandleMessage(m){
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
       resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
-      $('mpLobbyUrl').textContent = 'Share this six digit code. Players can join from anywhere with internet access.';
+      $('mpLobbyUrl').textContent = 'Share the six digit code or click here to copy an invite link.';
+      $('mpLobbyUrl').onclick = async ()=>{
+        const invite=location.origin+location.pathname+'#room='+encodeURIComponent(m.code);
+        try{ await navigator.clipboard.writeText(invite); mpNotice('Invite link copied.'); }
+        catch(e){ mpNotice(invite); }
+      };
+      $('mpLobbyUrl').style.cursor='pointer';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
       mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
       break;

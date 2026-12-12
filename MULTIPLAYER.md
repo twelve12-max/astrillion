@@ -1,23 +1,31 @@
-# Astrillion LAN Multiplayer
+# Astrillion GitHub Pages Multiplayer
 
-Multiplayer uses the included Node.js server on the host's local Wi-Fi. There
-are no server address fields in the game and no external matchmaking service.
+The game is a static GitHub Pages site. Multiplayer uses PeerJS 1.5.4 and the
+public PeerJS cloud broker to signal direct browser-to-browser WebRTC data
+connections. There is no game server to install or run for this mode.
 
-## Start a game
+## Play online
 
-1. Connect the host computer and every player device to the same Wi-Fi.
-2. On the host computer, open this folder in a terminal and run `node server.js`.
-3. The server prints a Wi-Fi address such as `http://192.168.1.20:8787`.
-4. Open that exact address in a browser on every device.
-5. The host chooses Multiplayer → Host Room and shares the six digit code.
-6. Other players choose Multiplayer → Join Room and enter that code.
-7. The host starts the game after everyone appears in the lobby. Keep the
-   terminal and host computer running until the match ends.
+1. Open the game and choose Multiplayer → Host Room.
+2. Share the six digit code, or click the invite text in the host lobby to copy
+   a link such as `https://twelve12-max.github.io/astrillion/#room=042917`.
+3. A guest can open that link to join automatically, or choose Join Room and
+   type the six digits.
+4. The host starts after the guest appears in the lobby.
 
-The server serves the page and holds room state. It generates unique six digit
-codes, synchronizes answers and progress, and shows per question results to all
-players. If a device cannot open the host's address, check that it is on the
-same Wi-Fi and that the host computer's firewall allows local connections on
-port 8787.
+Room codes contain digits only, including leading zeroes. The game retries
+with a new code when the broker reports that a host ID is already in use.
+Guests get a ten second connection attempt before seeing a room-not-found
+message. Every device needs internet access to reach PeerJS. WebRTC connections
+can still be blocked by strict firewalls or networks that disallow peer-to-peer
+traffic; a static site cannot override those network restrictions.
 
-To stop the server, press Ctrl+C in the host terminal.
+## Included server files
+
+`server.js` and `launch-public-multiplayer.sh` are retained from the supplied
+project for reference and for a separate server-backed setup. They are not
+needed by the GitHub Pages PeerJS build. For this Pages build, do not start the
+launcher and do not enter a server URL; use Host Room or Join Room in the game.
+
+`3v75djskw90ln2.csv` is the game's question base and must stay beside
+`index.html`. `debug.html` is a standalone question-data diagnostic page.
