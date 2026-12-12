@@ -535,6 +535,12 @@
   .mp-server-input:focus{ border-color:var(--acc); }
   .mp-server-input::placeholder{ color:var(--cream-dim); font-size:.82rem; }
   .mp-server-field small{ display:block; margin-top:7px; font-size:.72rem; line-height:1.5; color:var(--cream-dim); }
+  .round-board{ margin:16px 0 4px; border-top:1px solid var(--line); text-align:left; }
+  .round-board .round-row{ display:grid; grid-template-columns:1fr auto; gap:10px; padding:10px 4px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .round-board .round-who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .round-board small{ display:block; color:var(--cream-dim); font-size:.72rem; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .round-board .round-points{ color:var(--acc); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .mp-progress{ margin:8px 0 0; color:var(--acc); font-size:.82rem; letter-spacing:.08em; }
 </style>
 </head>
 <body>
@@ -594,7 +600,7 @@
 <div id="feetCorner" class="tel left hidden"><span class="lbl">Altitude</span><span class="num"><span id="feet">0</span><small>FT</small></span></div>
 <div id="scoreCorner" class="tel right hidden"><span class="lbl">Score</span><span class="num"><span id="score">0</span><small>PTS</small></span></div>
 <div id="comms" class="hidden"><b id="stage"></b><span id="chat"></span></div>
-<div id="questionBar" class="hidden"><div id="question"></div><div class="dots" id="dots"></div><div class="ticks" id="ticks"></div></div>
+<div id="questionBar" class="hidden"><div id="question"></div><div id="mpQuestionProgress" class="mp-progress hidden"></div><div class="dots" id="dots"></div><div class="ticks" id="ticks"></div></div>
 <div id="speed"></div>
 <div id="countdown" class="hidden"></div>
 <div id="feedback"></div>
@@ -752,6 +758,16 @@
     <div class="mp-actions">
       <button class="ghost-btn" id="mpWaitLeave">Leave Room</button>
     </div>
+  </div>
+</div>
+
+<div id="mpRound" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Question results">
+  <div class="mp-card">
+    <div class="kicker">Question Complete</div>
+    <h2>Flight Log</h2>
+    <p id="mpRoundSummary"></p>
+    <div class="round-board" id="mpRoundBoard"></div>
+    <p id="mpRoundNext" class="mp-progress"></p>
   </div>
 </div>
 
@@ -1009,6 +1025,9 @@ function showQuestion(){
   refreshDots();
   const q = gameQuestions[qIndex];
   $('question').textContent = q.prompt;
+  $('mpQuestionProgress').classList.toggle('hidden', !mpActive);
+  $('mpQuestionProgress').textContent = mpActive ? `0 of ${mpPlayers.length} submitted` : '';
+  mpRoundSubmitted = false;
   $('answer').value = ''; $('answer').classList.remove('bad');
   $('answer').disabled = false; $('submitBtn').disabled = true;
   $('feedback').classList.remove('show');
@@ -1032,7 +1051,11 @@ function tick(){
   timeLeft--; renderTimer();
   if (timeLeft <= 0){
     clearInterval(timerId);
-    if (!answered){ showFeedback("Time's up", 'bad'); radio('CONTROL: Signal lost. Burn window closed.'); lockInput(); nextAfterDelay(); }
+    if (!answered){
+      showFeedback("Time's up", 'bad'); radio('CONTROL: Signal lost. Burn window closed.');
+      if(mpActive) submitMultiplayerQuestion({ input:'', gained:0, tier:'No signal' });
+      else { lockInput(); nextAfterDelay(); }
+    }
   }
 }
 function lockInput(){ answered = true; $('answer').disabled = true; $('submitBtn').disabled = true; }
@@ -1050,7 +1073,8 @@ function showFeedback(text, kind, tierText){
 function submitAnswer(){
   if (answered) return;
   const q = gameQuestions[qIndex];
-  const key = normalize($('answer').value);
+  const originalInput = $('answer').value.trim();
+  const key = normalize(originalInput);
   let hit = key && q.answers.get(key), fixed = null;
   if (!hit && key){ const m = fuzzy(key,q); if (m){ hit = m; fixed = m.display; } }
   if (!hit){
@@ -1071,7 +1095,16 @@ function submitAnswer(){
   updateStats(prevFeet, prevScore);
   spawnBurst();
   setTimeout(()=>$('rocketWrap').classList.remove('boost'), 1500);
-  nextAfterDelay();
+  if(mpActive) submitMultiplayerQuestion({ input:originalInput, gained, tier:hit.tier });
+  else nextAfterDelay();
+}
+
+function submitMultiplayerQuestion(result){
+  if(mpRoundSubmitted) return;
+  mpRoundSubmitted = true; lockInput();
+  $('mpQuestionProgress').classList.remove('hidden');
+  $('mpQuestionProgress').textContent = `Submitted · waiting for ${mpPlayers.length - 1} other player${mpPlayers.length - 1 === 1 ? '' : 's'}`;
+  mpSend({ t:'q-submit', qIndex, input:result.input, gained:result.gained, tier:result.tier, score });
 }
 
 function endGame(){
@@ -1203,13 +1236,14 @@ document.addEventListener('keydown', e=>{
    PeerJS's free public broker (a brief internet handshake), then all game
    traffic flows directly device-to-device. The room/lobby/game protocol below
    (host/join/start/status/finish/again/leave messages) is unchanged. */
-const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpResults'];
+const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpRound','mpResults'];
 const MP_PEER_PREFIX = 'astrillion-mp-';
 let mpPeer = null, mpId = null, mpIsHost = false, mpCode = null, mpPlayers = [];
 let mpJoinerConn = null;   // joiner: single DataConnection to the host
 let mpHostRoom = null;     // host: authoritative room state (mirrors server.js)
 const mpPendingConns = new Map(); // host: peerId -> DataConnection awaiting its 'join' message
 let mpLeaving = false, mpStartedAt = 0, mpProgressId = null, mpJoinTimer = null, mpNoticeTimer = null, mpJoinConfirmed = false;
+let mpQuestionSubmissions = new Map(), mpRoundAdvanceTimer = null, mpRoundSubmitted = false;
 const mpStatuses = new Map();
 function showMp(id){ MP_SCREENS.forEach(s=>$(s).classList.toggle('hidden', s !== id)); }
 function mpError(el, msg){ const e = $(el); if(!e) return; e.textContent = msg || ''; e.classList.toggle('show', !!msg); }
@@ -1226,7 +1260,7 @@ function mpSend(obj){
 function mpName(){ return $('opName').textContent || 'Commander'; }
 function mpResetRoomState(){
   mpActive = false; mpFinished = false; mpId = null; mpIsHost = false; mpCode = null; mpPlayers = [];
-  mpStatuses.clear(); clearInterval(mpProgressId); mpProgressId = null; clearTimeout(mpJoinTimer);
+  mpStatuses.clear(); clearInterval(mpProgressId); mpProgressId = null; clearTimeout(mpJoinTimer); clearTimeout(mpRoundAdvanceTimer); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
 }
 function returnToHome(){
   ['questionBar','answerBar','feetCorner','scoreCorner','comms'].forEach(id=>$(id).classList.add('hidden'));
@@ -1273,6 +1307,15 @@ function mpCheckComplete(room){
   const active = [...room.members.values()].filter(m=>!m.left);
   if(active.length && active.every(m=>m.finished)){ room.phase = 'results'; mpHostBroadcast({ t:'results', results: mpRankedResults(room) }); }
 }
+function mpCheckQuestionComplete(room){
+  if(!room || room.deleted || room.phase !== 'playing') return;
+  const active = [...room.members.values()].filter(m=>!m.left);
+  if(active.length && active.every(m=>room.questionSubmissions && room.questionSubmissions.has(m.id))){
+    const results = active.map(m=>room.questionSubmissions.get(m.id));
+    room.questionSubmissions.clear();
+    mpHostBroadcast({ t:'question-results', results });
+  }
+}
 function mpMemberLeft(id){
   if(!mpHostRoom || mpHostRoom.deleted) return;
   const member = mpHostRoom.members.get(id);
@@ -1310,6 +1353,7 @@ function mpHostHandleMessage(fromId, msg){
       if(mpPlayersList(mpHostRoom).length < 2) return mpSendToId(fromId, { t:'error', msg:'At least 2 players are needed to start.' });
       mpHostRoom.phase = 'playing';
       mpHostRoom.seed = (typeof msg.seed === 'number' ? msg.seed : 0) >>> 0;
+      mpHostRoom.questionSubmissions = new Map();
       for(const m of mpHostRoom.members.values()){ m.finished=false; m.score=0; m.feet=0; m.timeMs=0; m.qIndex=0; }
       mpHostBroadcast({ t:'start', seed: mpHostRoom.seed, players: mpPlayersList(mpHostRoom) });
       break;
@@ -1325,6 +1369,15 @@ function mpHostHandleMessage(fromId, msg){
       member.finished = true; member.score = msg.score|0; member.feet = msg.feet|0; member.timeMs = msg.timeMs|0;
       mpHostBroadcast({ t:'finished', id: fromId, name: member.name, score: member.score, feet: member.feet, finished:true, players: mpPlayersList(mpHostRoom) });
       mpCheckComplete(mpHostRoom);
+      break;
+    }
+    case 'q-submit': {
+      if(mpHostRoom.phase !== 'playing') break;
+      if(!mpHostRoom.questionSubmissions) mpHostRoom.questionSubmissions = new Map();
+      if(mpHostRoom.questionSubmissions.has(fromId)) break;
+      mpHostRoom.questionSubmissions.set(fromId, { id:fromId, name:member.name, input:String(msg.input || ''), gained:msg.gained|0, tier:String(msg.tier || 'No signal'), score:msg.score|0, qIndex:msg.qIndex|0 });
+      mpHostBroadcast({ t:'question-progress', submitted:mpHostRoom.questionSubmissions.size, total:[...mpHostRoom.members.values()].filter(m=>!m.left).length });
+      mpCheckQuestionComplete(mpHostRoom);
       break;
     }
     case 'again': {
@@ -1528,6 +1581,21 @@ function renderMpWait(){
     row.append(who, stat); list.appendChild(row);
   });
 }
+function renderMpRound(results){
+  const board = $('mpRoundBoard'); board.innerHTML = '';
+  const submitted = results.length, total = mpPlayers.length;
+  $('mpRoundSummary').textContent = `${submitted} of ${total} submitted · points gained this question`;
+  results.forEach(r=>{
+    const row=document.createElement('div'); row.className='round-row';
+    const who=document.createElement('div'); who.className='round-who'; who.textContent=r.name + (r.id===mpId ? ' (you)' : '');
+    const detail=document.createElement('small'); detail.textContent=r.input ? `“${r.input}” · ${r.tier}` : 'No input · Time ran out'; who.appendChild(detail);
+    const points=document.createElement('div'); points.className='round-points'; points.textContent=`+${r.gained} pts`;
+    row.append(who,points); board.appendChild(row);
+  });
+  $('mpRoundNext').textContent='Next question incoming…';
+  showMp('mpRound');
+  clearTimeout(mpRoundAdvanceTimer); mpRoundAdvanceTimer=setTimeout(()=>{ showMp(null); qIndex++; showQuestion(); }, 3200);
+}
 function renderMpResults(results){
   const list = $('mpResultsList'); list.innerHTML = '';
   results.forEach(r=>{
@@ -1555,7 +1623,7 @@ function mpHandleFinish(){
 }
 function mpStartMatch(seed, players){
   if(Array.isArray(players)) mpPlayers = players;
-  mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now();
+  mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now(); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
   showMp(null); homeScreen.style.display = 'none'; $('intro').classList.add('hidden');
   startGame(seed);
   clearInterval(mpProgressId);
@@ -1585,6 +1653,12 @@ function mpHandleMessage(m){
       break;
     case 'progress':
       mpStatuses.set(m.id, m); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
+      break;
+    case 'question-progress':
+      if(!mpRoundSubmitted){ $('mpQuestionProgress').classList.remove('hidden'); $('mpQuestionProgress').textContent = `${m.submitted} of ${m.total} submitted`; }
+      break;
+    case 'question-results':
+      mpRoundSubmitted = false; renderMpRound(m.results || []);
       break;
     case 'finished':
       mpStatuses.set(m.id, { ...(mpStatuses.get(m.id) || {}), ...m, finished: true }); mpPlayers = m.players || mpPlayers;
