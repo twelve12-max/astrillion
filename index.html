@@ -1478,7 +1478,9 @@ function startJoining(code, attempt){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(MP_PEER_OPTIONS); }
+  // Pass undefined explicitly: PeerJS 1.5.x treats the first argument as the
+  // peer ID, so passing the options object in that position breaks joining.
+  try { peer = new Peer(undefined, MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
