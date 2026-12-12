@@ -720,7 +720,8 @@
   <div class="mp-card">
     <div class="kicker">Same Wi-Fi + Internet</div>
     <h2>Multiplayer</h2>
-    <p>No server to run and nothing to install. Host a room and share its room ID — friends nearby or anywhere can join from this page. Devices connect directly after a brief internet handshake.</p>
+    <p>Connect to the same Astrillion multiplayer server, then host a room or enter its six digit code. The host must keep the server running.</p>
+    <div class="mp-server-field"><label for="mpServerAddress">Multiplayer server address</label><input class="mp-server-input" id="mpServerAddress" type="url" placeholder="wss://your-server.example/mp"><small>Use the WSS address provided by the host. On the same device, you can use ws://localhost:8787/mp.</small></div>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -733,9 +734,9 @@
 <div id="mpJoin" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Join room">
   <div class="mp-card">
     <div class="kicker">Join Room</div>
-    <h2>Enter Room ID</h2>
-    <p>Enter the room ID the host shared with you.</p>
-    <input class="mp-input" id="mpCodeInput" type="text" inputmode="text" autocomplete="off" maxlength="80" placeholder="ROOM ID" aria-label="room ID">
+    <h2>Enter Code</h2>
+    <p>Enter the six digit code shown in the host's room.</p>
+    <input class="mp-input" id="mpCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 DIGIT CODE" aria-label="six digit room code">
     <div class="mp-actions">
       <button class="cta" id="mpJoinBtn">Join</button>
       <button class="ghost-btn" id="mpJoinBack">Back</button>
@@ -1253,11 +1254,8 @@ document.addEventListener('keydown', e=>{
    traffic flows directly device-to-device. The room/lobby/game protocol below
    (host/join/start/status/finish/again/leave messages) is unchanged. */
 const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpRound','mpResults'];
-const MP_PEER_OPTIONS = { debug: 1, config: { iceServers: [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' }
-] } };
 let mpPeer = null, mpId = null, mpIsHost = false, mpCode = null, mpPlayers = [];
+let mpSocket = null;
 let mpJoinerConn = null;   // joiner: single DataConnection to the host
 let mpHostRoom = null;     // host: authoritative room state (mirrors server.js)
 const mpPendingConns = new Map(); // host: peerId -> DataConnection awaiting its 'join' message
@@ -1273,8 +1271,26 @@ function mpNotice(msg){
 // Routes an outgoing message the same way regardless of role: the host feeds
 // it straight into its own room logic, a joiner ships it to the host peer.
 function mpSend(obj){
-  if(mpIsHost){ try{ mpHostHandleMessage(mpId, obj); }catch(e){} }
-  else if(mpJoinerConn && mpJoinerConn.open){ try{ mpJoinerConn.send(obj); }catch(e){} }
+  if(mpSocket && mpSocket.readyState === WebSocket.OPEN){ try{ mpSocket.send(JSON.stringify(obj)); }catch(e){} }
+}
+function mpServerAddress(){
+  let value=$('mpServerAddress').value.trim();
+  if(!value && location.protocol.startsWith('http')) value=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/mp';
+  if(value && !/\/mp(?:\?|#|$)/.test(value)) value=value.replace(/\/$/,'')+'/mp';
+  return value;
+}
+function connectMpServer(role, code){
+  const address=mpServerAddress();
+  if(!address){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Enter the multiplayer server address.'); return; }
+  try{ localStorage.setItem('astrillion_mp_server', $('mpServerAddress').value.trim()); }catch(e){}
+  let ws;
+  try{ ws=new WebSocket(address); }catch(e){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Invalid multiplayer server address.'); return; }
+  mpSocket=ws;
+  const timeout=setTimeout(()=>{ if(ws.readyState!==WebSocket.OPEN){ try{ws.close();}catch(e){} resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Could not connect to the multiplayer server.'); } },10000);
+  ws.onopen=()=>{ clearTimeout(timeout); ws.send(JSON.stringify(role==='host'?{t:'host',name:mpName()}:{t:'join',code,name:mpName()})); };
+  ws.onmessage=ev=>{ try{ mpHandleMessage(JSON.parse(ev.data)); }catch(e){} };
+  ws.onerror=()=>{ clearTimeout(timeout); };
+  ws.onclose=()=>{ clearTimeout(timeout); if(mpLeaving)return; if(mpId){leaveRoom('Connection to the multiplayer server was lost.');} };
 }
 function mpName(){ return $('opName').textContent || 'Commander'; }
 function mpResetRoomState(){
@@ -1292,6 +1308,7 @@ function returnToHome(){
   $('mpAgainHint').textContent = '';
 }
 function mpTeardownPeer(){
+  if(mpSocket){ const ws=mpSocket; mpSocket=null; try{ws.close();}catch(e){} }
   if(mpHostRoom){ for(const m of mpHostRoom.members.values()){ if(m.conn){ try{ m.conn.close(); }catch(e){} } } }
   mpHostRoom = null; mpPendingConns.clear();
   if(mpJoinerConn){ try{ mpJoinerConn.close(); }catch(e){} mpJoinerConn = null; }
@@ -1528,6 +1545,10 @@ function startJoining(code, attempt){
     mpTeardownPeer();
   });
 }
+// Room server transport supersedes the older browser-only PeerJS connector.
+function startHosting(){ connectMpServer('host'); }
+function startJoining(code){ connectMpServer('join', code); }
+try{ $('mpServerAddress').value=localStorage.getItem('astrillion_mp_server') || ''; }catch(e){}
 function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
 if(location.hash === '#mp'){
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
@@ -1537,7 +1558,7 @@ $('multiplayerBtn').addEventListener('click', openMpMenu);
 $('mpMenuBack').addEventListener('click', ()=>showMp(null));
 $('joinMenuBtn').addEventListener('click', ()=>{ mpError('mpJoinError'); $('mpCodeInput').value = ''; showMp('mpJoin'); setTimeout(()=>$('mpCodeInput').focus(), 60); });
 $('mpJoinBack').addEventListener('click', openMpMenu);
-$('mpCodeInput').addEventListener('input', function(){ this.value = this.value.trim().slice(0,80); mpError('mpJoinError'); });
+$('mpCodeInput').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,6); mpError('mpJoinError'); });
 $('mpCodeInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('mpJoinBtn').click(); });
 
 $('hostRoomBtn').addEventListener('click', ()=>{
@@ -1550,7 +1571,7 @@ $('mpJoinBtn').addEventListener('click', ()=>{
   if($('mpJoinBtn').disabled) return;
   const code = $('mpCodeInput').value.trim();
   mpError('mpJoinError');
-  if(!code){ mpError('mpJoinError', 'Enter the room ID the host shared.'); return; }
+  if(!/^\d{6}$/.test(code)){ mpError('mpJoinError', 'Enter the six digit room code.'); return; }
   mpLeaving = false;
   $('mpJoinBtn').disabled = true; $('mpJoinBtn').textContent = 'Connecting…';
   startJoining(code);
@@ -1691,6 +1712,7 @@ function mpHandleMessage(m){
   switch(m.t){
     case 'hosted':
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
+      resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
       $('mpLobbyUrl').textContent = 'Other players: open Multiplayer → Join Room and enter this room ID exactly';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
@@ -1698,6 +1720,7 @@ function mpHandleMessage(m){
       break;
     case 'joined':
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = false; mpCode = m.code; mpPlayers = m.players || [];
+      resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
       $('mpLobbyUrl').textContent = 'Connected to host · ' + m.players.length + ' player(s) in room';
       $('mpLobbyKicker').textContent = 'Waiting Room';
@@ -1744,6 +1767,7 @@ function mpHandleMessage(m){
       break;
     case 'error':
       clearTimeout(mpJoinTimer);
+      resetMpBusyButtons();
       if(!mpId && !mpIsHost){ mpError('mpJoinError', m.msg || 'Room not found.'); mpError('mpMenuError', m.msg || ''); }
       else mpError('mpLobbyError', m.msg || '');
       mpResetRoomState();
