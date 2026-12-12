@@ -1281,11 +1281,22 @@ function connectMpServer(role, code){
   let ws;
   try{ ws=new WebSocket(address); }catch(e){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Invalid multiplayer server address.'); return; }
   mpSocket=ws;
+  let confirmed=false;
   const timeout=setTimeout(()=>{ if(ws.readyState!==WebSocket.OPEN){ try{ws.close();}catch(e){} resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Could not connect to the multiplayer server.'); } },10000);
-  ws.onopen=()=>{ clearTimeout(timeout); ws.send(JSON.stringify(role==='host'?{t:'host',name:mpName()}:{t:'join',code,name:mpName()})); };
-  ws.onmessage=ev=>{ try{ mpHandleMessage(JSON.parse(ev.data)); }catch(e){} };
+  let responseTimeout=null;
+  ws.onopen=()=>{
+    clearTimeout(timeout);
+    const requestedCode=role==='host' ? genRoomCode() : code;
+    ws.send(JSON.stringify(role==='host'?{t:'host',code:requestedCode,name:mpName()}:{t:'join',code,name:mpName()}));
+    responseTimeout=setTimeout(()=>{
+      if(confirmed || mpSocket!==ws) return;
+      mpLeaving=true; try{ws.close();}catch(e){} mpSocket=null; mpResetRoomState(); mpLeaving=false;
+      resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','The server connected but did not answer the room request. Make sure the host is running the Astrillion server from this game folder.');
+    },8000);
+  };
+  ws.onmessage=ev=>{ try{ const msg=JSON.parse(ev.data); if(msg.t==='hosted'||msg.t==='joined'||msg.t==='error'){confirmed=true;clearTimeout(responseTimeout);} mpHandleMessage(msg); }catch(e){} };
   ws.onerror=()=>{ clearTimeout(timeout); };
-  ws.onclose=()=>{ clearTimeout(timeout); if(mpLeaving)return; if(mpId){leaveRoom('Connection to the multiplayer server was lost.');} };
+  ws.onclose=()=>{ clearTimeout(timeout);clearTimeout(responseTimeout);if(mpLeaving)return;if(mpId){leaveRoom('Connection to the multiplayer server was lost.');}else{resetMpBusyButtons();} };
 }
 function mpName(){ return $('opName').textContent || 'Commander'; }
 function mpResetRoomState(){
