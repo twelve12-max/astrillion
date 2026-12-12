@@ -382,16 +382,9 @@
       linear-gradient(rgba(120,170,255,.07) 1px, transparent 1px),
       linear-gradient(90deg, rgba(120,170,255,.07) 1px, transparent 1px),
       linear-gradient(180deg,#070b1a,#03050c 70%);
-    background-size:100% 100%,100% 100%,56px 56px,56px 56px,100% 100%;
-    transition:transform 1.15s cubic-bezier(.22,.8,.3,1), opacity .9s ease, border-radius 1.15s cubic-bezier(.22,.8,.3,1), box-shadow 1.15s ease; }
+    background-size:100% 100%,100% 100%,56px 56px,56px 56px,100% 100%; }
   #homeMonitor:after{ content:''; position:absolute; inset:0; pointer-events:none;
     background:repeating-linear-gradient(180deg, transparent 0 3px, rgba(255,255,255,.018) 3px 4px); }
-  /* Stage 1: zoom out from the monitor, revealing the control room around it */
-  #homeScreen.stage-zoom-out{ background:transparent; pointer-events:none; }
-  #homeScreen.stage-zoom-out #homeMonitor{ transform:scale(.62) translateY(3vh); border-radius:16px;
-    box-shadow:0 40px 120px rgba(0,0,0,.85), 0 0 0 10px #0b0f1c, 0 0 0 12px rgba(255,255,255,.16); }
-  /* Stage 2a: monitor recedes/dims as the camera turns to the window */
-  #homeScreen.stage-dolly #homeMonitor{ transform:scale(.48) translateY(7vh); opacity:0; }
 
   .home-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
     padding:20px 26px 16px; border-bottom:1px solid var(--line); position:relative; z-index:2; }
@@ -451,31 +444,14 @@
   .home-foot{ display:flex; justify-content:space-between; gap:14px; padding:14px 26px; border-top:1px solid var(--line);
     font-size:.64rem; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--cream-dim); position:relative; z-index:2; }
 
-  /* Stage 2/3 set: the control room + observation window the camera dollies through */
-  #controlRoom{ position:fixed; inset:0; z-index:38; pointer-events:none; opacity:0; transition:opacity .6s ease;
-    background:radial-gradient(ellipse at 50% 38%, #1b2340 0%, #0a0e1c 55%, #04060d 100%); }
-  #controlRoom.active{ opacity:1; }
-  .room-window{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(1120px,94vw); height:min(68vh,600px);
-    border:14px solid #11162a; outline:1px solid rgba(255,255,255,.22);
-    box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 0 60px rgba(0,0,0,.35); overflow:hidden; background:#0a1024;
-    transition:transform 1.5s cubic-bezier(.55,0,.25,1), filter 1.5s ease; }
-  .room-window:before{ content:''; position:absolute; left:50%; top:0; bottom:0; width:10px; margin-left:-5px; background:#11162a; z-index:3; }
-  .room-window:after{ content:''; position:absolute; top:50%; left:0; right:0; height:10px; margin-top:-5px; background:#11162a; z-index:3; }
-  .room-window svg{ width:100%; height:100%; display:block; }
-  .room-console{ position:absolute; left:0; right:0; bottom:0; height:17vh; transition:opacity .8s ease, transform .8s ease;
-    background:
-      repeating-linear-gradient(90deg, rgba(120,220,170,.16) 0 46px, transparent 46px 74px),
-      linear-gradient(180deg,#232a47,#070a16 80%); border-top:3px solid #2b3355;
-    -webkit-mask-image:linear-gradient(180deg,black,transparent 92%); mask-image:linear-gradient(180deg,black,transparent 92%); }
-  #controlRoom.dolly .room-window{ transform:translate(-50%,-50%) scale(3.4); }
-  #controlRoom.dolly .room-console{ opacity:0; transform:translateY(34px); }
-  #controlRoom.through{ opacity:0; transition:opacity .9s ease .35s; }
-  #controlRoom.through .room-window{ transform:translate(-50%,-50%) scale(5.2); filter:blur(3px); }
-  /* Stage 3: settle into the real launch-pad scene underneath */
-  body.arrived #viewport{ animation:hmSettle 1.1s cubic-bezier(.2,.8,.3,1); }
-  body.arrived #rocketWrap{ animation:hmSettleRocket 1.1s cubic-bezier(.2,.8,.3,1); }
-  @keyframes hmSettle{ from{ transform:scale(1.14); } to{ transform:scale(1); } }
-  @keyframes hmSettleRocket{ from{ transform:translate(-50%,-50%) scale(1.3); } to{ transform:translate(-50%,-50%) scale(1); } }
+  /* Top-to-bottom wipe: Mission Control -> rocket / launch pad */
+  #wipe{ position:fixed; inset:0; z-index:45; pointer-events:none; transform:translateY(-101%);
+    background:linear-gradient(180deg,#0a0e1c 0%,#05070f 100%); will-change:transform; }
+  #wipe:after{ content:''; position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:linear-gradient(90deg,transparent,var(--acc) 18%,var(--acc) 82%,transparent);
+    box-shadow:0 0 18px 2px rgba(255,179,107,.55); }
+  #wipe.run{ transition:transform 1s cubic-bezier(.65,.05,.25,1); transform:translateY(101%); }
+  #wipe.reset{ transition:none !important; }
   #homeScreen.reduced-exit{ opacity:0; transition:opacity .35s ease; pointer-events:none; }
 
   .home-modal{ position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:20px;
@@ -571,30 +547,8 @@
   <button id="submitBtn" disabled>Submit</button>
 </div>
 
-<!-- Control room revealed by the zoom-out, then dolly-through-window -->
-<div id="controlRoom" aria-hidden="true">
-  <div class="room-window">
-    <svg viewBox="0 0 920 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="rwSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#070c24"/><stop offset=".55" stop-color="#27498a"/><stop offset=".82" stop-color="#f2a46a"/><stop offset="1" stop-color="#ffc98a"/>
-        </linearGradient>
-      </defs>
-      <rect width="920" height="520" fill="url(#rwSky)"/>
-      <circle cx="640" cy="340" r="46" fill="#ffdf9e" opacity=".9"/>
-      <circle cx="640" cy="340" r="90" fill="#ffb36b" opacity=".25"/>
-      <path d="M0 380 L180 330 L360 372 L540 326 L720 368 L920 336 V520 H0Z" fill="#3a2c4a" opacity=".85"/>
-      <rect y="430" width="920" height="90" fill="#141021"/>
-      <rect x="452" y="210" width="16" height="220" fill="#0d0f1c"/>
-      <path d="M460 118 L475 208 H445Z" fill="#dfe5f2"/>
-      <rect x="448" y="196" width="24" height="234" fill="#c7cedf"/>
-      <rect x="448" y="258" width="24" height="5" fill="#ff8a3d"/>
-      <path d="M468 300 h44 v6 h-44z M468 340 h44 v6 h-44z" fill="#8a92ac"/>
-      <ellipse cx="460" cy="442" rx="90" ry="14" fill="#ffb98a" opacity=".35"/>
-    </svg>
-  </div>
-  <div class="room-console"></div>
-</div>
+<!-- Top-to-bottom wipe into the rocket / gameplay screen -->
+<div id="wipe" aria-hidden="true"></div>
 
 <!-- Mission Control home page (initial entry point) -->
 <div id="homeScreen">
@@ -664,7 +618,7 @@
     <h2 id="settingsTitle">Settings</h2>
     <p>Station preferences for this browser. Gameplay and scoring are unchanged.</p>
     <div class="modal-row">
-      <span>Reduce motion<small>Shortens the launch-pad camera transition and calms ambient animation.</small></span>
+      <span>Reduce motion<small>Replaces the launch wipe with a short fade and calms ambient animation.</small></span>
       <input type="checkbox" id="reduceMotionToggle" aria-label="Reduce motion">
     </div>
     <div class="modal-row">
@@ -1047,7 +1001,7 @@ $('orbitAgainBtn').addEventListener('click', startGame);
 $('crashAgainBtn').addEventListener('click', startGame);
 
 // ---- Mission Control home (frontend only; game logic above is unchanged) ----
-const homeScreen = $('homeScreen'), controlRoom = $('controlRoom'), launchBtn = $('launchBtn');
+const homeScreen = $('homeScreen'), wipe = $('wipe'), launchBtn = $('launchBtn');
 let launching = false, homeDone = false;
 const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
 function applyCallsign(name){
@@ -1099,11 +1053,15 @@ $('multiplayerBtn').addEventListener('click', function(){
   this.classList.add('show-tip'); setTimeout(()=>this.classList.remove('show-tip'), 1800);
 });
 
+function swapToGame(){
+  homeScreen.style.display = 'none';
+  $('intro').classList.remove('hidden');
+}
 function finishHome(){
   if(homeDone) return; homeDone = true;
-  homeScreen.style.display = 'none'; controlRoom.style.display = 'none';
-  $('intro').classList.remove('hidden');
-  document.body.classList.remove('arrived');
+  swapToGame();
+  wipe.classList.add('reset'); wipe.classList.remove('run');
+  void wipe.offsetWidth; wipe.classList.remove('reset');
   $('startBtn').focus({ preventScroll:true });
 }
 function launchFromHome(){
@@ -1111,18 +1069,11 @@ function launchFromHome(){
   launching = true; launchBtn.disabled = true; launchBtn.textContent = 'Launching\u2026';
   const reduced = rmToggle.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced){ homeScreen.classList.add('reduced-exit'); setTimeout(finishHome, 380); return; }
-  controlRoom.classList.add('active');
-  homeScreen.classList.add('stage-zoom-out');            // 1: zoom out from the monitor
-  setTimeout(()=>{                                        // 2: dolly through the window
-    homeScreen.classList.add('stage-dolly');
-    controlRoom.classList.add('dolly');
-  }, 1150);
-  setTimeout(()=>{                                        // 3: clear the glass, settle on the pad
-    controlRoom.classList.add('through');
-    document.body.classList.add('arrived');
-    $('intro').classList.remove('hidden');
-  }, 2250);
-  setTimeout(finishHome, 2900);
+  // One clean top-to-bottom wipe: covers Mission Control, swaps to the rocket
+  // screen at the midpoint (fully covered), then clears downward to reveal it.
+  wipe.classList.add('run');
+  setTimeout(swapToGame, 510);
+  setTimeout(finishHome, 1020);
 }
 launchBtn.addEventListener('click', launchFromHome);
 
