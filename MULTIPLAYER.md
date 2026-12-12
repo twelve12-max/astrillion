@@ -46,3 +46,25 @@ main menu with "The host has closed the room."
 
 Single-player works exactly as before (including from `file://` or any static
 host); multiplayer requires opening the page via `node server.js`.
+
+## Troubleshooting: "Multiplayer server unreachable"
+
+The client tries, in order: your typed LAN server address → same origin →
+same device on port 8787, and the error message lists what it tried plus
+where the page was opened from.
+
+- **Page opened from `file://`, python (`:8000`), or another port:** the
+  fallback to `:8787` on the same device now handles this if `node server.js`
+  is running there. Otherwise just open the `http://192.168.x.x:8787` address
+  printed by `server.js` directly.
+- **Server on another device:** enter its address in
+  *Multiplayer → LAN server address* (e.g. `192.168.1.20:8787`), or open the
+  game from that server's printed address on each phone/computer.
+- **Page hosted on HTTPS (GitHub Pages etc.):** browsers block `ws://` LAN
+  connections from HTTPS pages. Open the game via the server's
+  `http://192.168.x.x:8787` address instead — that is the multiplayer entry
+  point. Static hosting alone cannot run LAN rooms; `server.js` must be
+  running on a device on your Wi-Fi.
+- The `server.js` terminal logs each player connection
+  (`Player connected from 192.168.x.x`) and rejected wrong-path upgrades, so
+  you can tell whether the browser reached it at all.

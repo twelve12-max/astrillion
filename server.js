@@ -261,13 +261,14 @@ httpServer.on('upgrade', (req, socket) => {
   let urlPath = '';
   try { urlPath = new URL(req.url, 'http://x').pathname; } catch (e) {}
   const key = req.headers['sec-websocket-key'];
-  if (urlPath !== '/mp' || !key) { socket.destroy(); return; }
+  if (urlPath !== '/mp' || !key) { console.log(`Rejected non-multiplayer upgrade from ${socket.remoteAddress} (${urlPath || '/'})`); socket.destroy(); return; }
   socket.write(
     'HTTP/1.1 101 Switching Protocols\r\n' +
     'Upgrade: websocket\r\nConnection: Upgrade\r\n' +
     `Sec-WebSocket-Accept: ${wsAccept(key)}\r\n\r\n`);
   const conn = { id: crypto.randomUUID(), socket, buf: Buffer.alloc(0), frag: [], room: null, member: null, cleaned: false };
   conns.add(conn);
+  console.log(`Player connected from ${socket.remoteAddress} (${conns.size} online)`);
   socket.on('data', chunk => { try { feedFrames(conn, chunk); } catch (e) { socket.destroy(); } });
   socket.on('close', () => cleanup(conn));
   socket.on('error', () => cleanup(conn));
