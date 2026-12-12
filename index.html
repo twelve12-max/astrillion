@@ -258,6 +258,18 @@
   #feedback{ position:fixed; left:50%; bottom:164px; transform:translateX(-50%); z-index:5; font-weight:500; font-size:.8rem; letter-spacing:.2em;
     text-transform:uppercase; white-space:nowrap; opacity:0; transition:opacity .25s; }
   #feedback.show{ opacity:1; } #feedback.good{ color:var(--acc); } #feedback.bad{ color:#ff7b70; } #feedback .tier{ color:#fff; }
+  #mpRaceBar{ position:fixed; top:92px; right:28px; bottom:116px; z-index:5; width:42px; pointer-events:none; }
+  #mpRaceBar:before{ content:'RACE'; position:absolute; top:-20px; left:50%; transform:translateX(-50%); color:var(--cream-dim); font-size:.52rem; letter-spacing:.22em; }
+  #mpRaceTrack{ position:absolute; inset:0 19px; border:1px solid rgba(255,255,255,.22); background:rgba(3,6,12,.28); backdrop-filter:blur(8px); }
+  #mpRaceTrack:before,#mpRaceTrack:after{ content:''; position:absolute; left:5px; right:5px; height:1px; background:rgba(255,255,255,.16); }
+  #mpRaceTrack:before{ top:8px; } #mpRaceTrack:after{ bottom:8px; }
+  .race-marker{ position:absolute; left:50%; width:18px; height:18px; transform:translate(-50%,-50%); border:1px solid #fff; box-shadow:0 0 12px currentColor; pointer-events:auto; cursor:help; transition:top .45s cubic-bezier(.2,.8,.2,1); }
+  .race-marker.sun{ border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff5c5,#ffb36b 48%,#c85d49); color:#ffb36b; }
+  .race-marker.earth{ border-radius:50%; background:radial-gradient(circle at 32% 28%,#b9efff 0 18%,#4c9bc8 20% 49%,#315777 51% 70%,#17344f 72%); color:#7ed7ff; }
+  .race-marker.asteroid{ border-radius:38% 55% 45% 50%; background:linear-gradient(135deg,#c5b8a4,#74695f 55%,#38343b); color:#c5b8a4; }
+  .race-marker.moon{ border-radius:50%; background:radial-gradient(circle at 35% 30%,#f1eee1,#9d998d 60%,#57544e); color:#ded8c8; }
+  .race-marker.star{ clip-path:polygon(50% 0,61% 35%,98% 35%,68% 56%,79% 100%,50% 72%,21% 100%,32% 56%,2% 35%,39% 35%); background:#fff1bc; color:#fff1bc; border:0; }
+  @media(max-width:700px){ #mpRaceBar{ right:10px; width:34px; } #mpRaceTrack{ inset:0 15px; } .race-marker{ width:15px; height:15px; } }
   #answerBar{ position:fixed; left:50%; bottom:88px; transform:translateX(-50%); z-index:5; display:flex; width:min(580px,88vw); }
   #answerBar input{ flex:1; min-width:0; padding:15px 18px; font-size:1.05rem; letter-spacing:.03em; color:#fff; background:rgba(3,6,12,.55);
     border:1px solid rgba(255,255,255,.3); border-right:0; outline:none; backdrop-filter:blur(10px); transition:border-color .2s; }
@@ -599,6 +611,7 @@
 <div id="liveTag"><i></i>LIVE<em id="clock" class="hidden">T+ 00:00:00</em></div>
 <div id="feetCorner" class="tel left hidden"><span class="lbl">Altitude</span><span class="num"><span id="feet">0</span><small>FT</small></span></div>
 <div id="scoreCorner" class="tel right hidden"><span class="lbl">Score</span><span class="num"><span id="score">0</span><small>PTS</small></span></div>
+<div id="mpRaceBar" class="hidden" aria-label="Live multiplayer race progress"><div id="mpRaceTrack"></div></div>
 <div id="comms" class="hidden"><b id="stage"></b><span id="chat"></span></div>
 <div id="questionBar" class="hidden"><div id="question"></div><div id="mpQuestionProgress" class="mp-progress hidden"></div><div class="dots" id="dots"></div><div class="ticks" id="ticks"></div></div>
 <div id="speed"></div>
@@ -707,7 +720,8 @@
   <div class="mp-card">
     <div class="kicker">Same Wi-Fi + Internet</div>
     <h2>Multiplayer</h2>
-    <p>No server to run and nothing to install. Host a room, share the 6-digit code — friends nearby or anywhere can join straight from this page. Devices connect directly to each other once they find one another, so you&rsquo;ll need a brief moment of internet access to get everyone connected.</p>
+    <p>Connect to the same Astrillion multiplayer server, then host a room or enter its six digit code. The host must keep the server running.</p>
+    <div class="mp-server-field"><label for="mpServerAddress">Multiplayer server address</label><input class="mp-server-input" id="mpServerAddress" type="url" placeholder="wss://your-server.example/mp"><small>Use the WSS address provided by the host. On the same device, you can use ws://localhost:8787/mp.</small></div>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -721,8 +735,8 @@
   <div class="mp-card">
     <div class="kicker">Join Room</div>
     <h2>Enter Code</h2>
-    <p>Enter the 6-digit code the host shared with you.</p>
-    <input class="mp-input" id="mpCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6-DIGIT CODE" aria-label="6 digit room code">
+    <p>Enter the six digit code shown in the host's room.</p>
+    <input class="mp-input" id="mpCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 DIGIT CODE" aria-label="six digit room code">
     <div class="mp-actions">
       <button class="cta" id="mpJoinBtn">Join</button>
       <button class="ghost-btn" id="mpJoinBack">Back</button>
@@ -1028,10 +1042,12 @@ function showQuestion(){
   $('mpQuestionProgress').classList.toggle('hidden', !mpActive);
   $('mpQuestionProgress').textContent = mpActive ? `0 of ${mpPlayers.length} submitted` : '';
   mpRoundSubmitted = false;
+  renderMpRaceBar();
   $('answer').value = ''; $('answer').classList.remove('bad');
   $('answer').disabled = false; $('submitBtn').disabled = true;
   $('feedback').classList.remove('show');
   timeLeft = SECONDS_PER_QUESTION;
+  renderMpRaceBar();
   renderTimer();
   clearInterval(timerId);
   timerId = setInterval(tick, 1000);
@@ -1048,7 +1064,7 @@ function renderTimer(){
 }
 
 function tick(){
-  timeLeft--; renderTimer();
+  timeLeft--; renderTimer(); renderMpRaceBar();
   if (timeLeft <= 0){
     clearInterval(timerId);
     if (!answered){
@@ -1104,6 +1120,7 @@ function submitMultiplayerQuestion(result){
   mpRoundSubmitted = true; lockInput();
   $('mpQuestionProgress').classList.remove('hidden');
   $('mpQuestionProgress').textContent = `Submitted · waiting for ${mpPlayers.length - 1} other player${mpPlayers.length - 1 === 1 ? '' : 's'}`;
+  renderMpRaceBar();
   mpSend({ t:'q-submit', qIndex, input:result.input, gained:result.gained, tier:result.tier, score });
 }
 
@@ -1237,8 +1254,8 @@ document.addEventListener('keydown', e=>{
    traffic flows directly device-to-device. The room/lobby/game protocol below
    (host/join/start/status/finish/again/leave messages) is unchanged. */
 const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpRound','mpResults'];
-const MP_PEER_PREFIX = 'astrillion-mp-';
 let mpPeer = null, mpId = null, mpIsHost = false, mpCode = null, mpPlayers = [];
+let mpSocket = null;
 let mpJoinerConn = null;   // joiner: single DataConnection to the host
 let mpHostRoom = null;     // host: authoritative room state (mirrors server.js)
 const mpPendingConns = new Map(); // host: peerId -> DataConnection awaiting its 'join' message
@@ -1254,8 +1271,26 @@ function mpNotice(msg){
 // Routes an outgoing message the same way regardless of role: the host feeds
 // it straight into its own room logic, a joiner ships it to the host peer.
 function mpSend(obj){
-  if(mpIsHost){ try{ mpHostHandleMessage(mpId, obj); }catch(e){} }
-  else if(mpJoinerConn && mpJoinerConn.open){ try{ mpJoinerConn.send(obj); }catch(e){} }
+  if(mpSocket && mpSocket.readyState === WebSocket.OPEN){ try{ mpSocket.send(JSON.stringify(obj)); }catch(e){} }
+}
+function mpServerAddress(){
+  let value=$('mpServerAddress').value.trim();
+  if(!value && location.protocol.startsWith('http')) value=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/mp';
+  if(value && !/\/mp(?:\?|#|$)/.test(value)) value=value.replace(/\/$/,'')+'/mp';
+  return value;
+}
+function connectMpServer(role, code){
+  const address=mpServerAddress();
+  if(!address){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Enter the multiplayer server address.'); return; }
+  try{ localStorage.setItem('astrillion_mp_server', $('mpServerAddress').value.trim()); }catch(e){}
+  let ws;
+  try{ ws=new WebSocket(address); }catch(e){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Invalid multiplayer server address.'); return; }
+  mpSocket=ws;
+  const timeout=setTimeout(()=>{ if(ws.readyState!==WebSocket.OPEN){ try{ws.close();}catch(e){} resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Could not connect to the multiplayer server.'); } },10000);
+  ws.onopen=()=>{ clearTimeout(timeout); ws.send(JSON.stringify(role==='host'?{t:'host',name:mpName()}:{t:'join',code,name:mpName()})); };
+  ws.onmessage=ev=>{ try{ mpHandleMessage(JSON.parse(ev.data)); }catch(e){} };
+  ws.onerror=()=>{ clearTimeout(timeout); };
+  ws.onclose=()=>{ clearTimeout(timeout); if(mpLeaving)return; if(mpId){leaveRoom('Connection to the multiplayer server was lost.');} };
 }
 function mpName(){ return $('opName').textContent || 'Commander'; }
 function mpResetRoomState(){
@@ -1263,7 +1298,7 @@ function mpResetRoomState(){
   mpStatuses.clear(); clearInterval(mpProgressId); mpProgressId = null; clearTimeout(mpJoinTimer); clearTimeout(mpRoundAdvanceTimer); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
 }
 function returnToHome(){
-  ['questionBar','answerBar','feetCorner','scoreCorner','comms'].forEach(id=>$(id).classList.add('hidden'));
+  ['questionBar','answerBar','feetCorner','scoreCorner','comms','mpRaceBar'].forEach(id=>$(id).classList.add('hidden'));
   clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
   $('rocketWrap').classList.remove('hidden'); hideAllOutros();
   $('intro').classList.add('hidden'); showMp(null);
@@ -1273,6 +1308,7 @@ function returnToHome(){
   $('mpAgainHint').textContent = '';
 }
 function mpTeardownPeer(){
+  if(mpSocket){ const ws=mpSocket; mpSocket=null; try{ws.close();}catch(e){} }
   if(mpHostRoom){ for(const m of mpHostRoom.members.values()){ if(m.conn){ try{ m.conn.close(); }catch(e){} } } }
   mpHostRoom = null; mpPendingConns.clear();
   if(mpJoinerConn){ try{ mpJoinerConn.close(); }catch(e){} mpJoinerConn = null; }
@@ -1414,7 +1450,6 @@ function resetMpBusyButtons(){
 function startHosting(attempt){
   attempt = attempt || 0;
   mpTeardownPeer();
-  const code = genRoomCode();
   let settled = false;
   const giveUp = setTimeout(()=>{
     if(settled) return; settled = true; resetMpBusyButtons();
@@ -1422,11 +1457,14 @@ function startHosting(attempt){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(MP_PEER_PREFIX + code); }
+  // PeerJS Cloud does not allow arbitrary custom IDs for every application.
+  // Let the broker assign a valid ID and share that exact ID as the room code.
+  try { peer = new Peer(undefined, MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpMenuError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
     if(settled) return; settled = true; clearTimeout(giveUp);
+    const code = id;
     mpId = id; mpIsHost = true; mpCode = code;
     mpHostRoom = { code, deleted:false, phase:'lobby', seed:null, members: new Map() };
     mpHostRoom.members.set(id, { id, name: mpName(), host:true, conn:null, finished:false, score:0, feet:0, timeMs:0, qIndex:0, left:false });
@@ -1448,7 +1486,8 @@ function startHosting(attempt){
     mpTeardownPeer();
   });
 }
-function startJoining(code){
+function startJoining(code, attempt){
+  attempt = attempt || 0;
   mpTeardownPeer();
   let settled = false;
   const giveUp = setTimeout(()=>{
@@ -1457,12 +1496,14 @@ function startJoining(code){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(); }
+  // Pass undefined explicitly: PeerJS 1.5.x treats the first argument as the
+  // peer ID, so passing the options object in that position breaks joining.
+  try { peer = new Peer(undefined, MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
     mpId = id;
-    const conn = peer.connect(MP_PEER_PREFIX + code, { reliable:true });
+    const conn = peer.connect(code, { reliable:true });
     mpJoinerConn = conn;
     conn.on('open', ()=>{
       if(settled) return; settled = true; clearTimeout(giveUp);
@@ -1481,22 +1522,33 @@ function startJoining(code){
     conn.on('data', msg=>{ try{ mpHandleMessage(msg); }catch(e){} });
     conn.on('close', ()=>{
       if(mpLeaving) return;
-      if(!settled){ settled = true; clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'Room ' + code + ' was not found. Check the 6-digit code and that the host is still in the lobby.'); mpTeardownPeer(); return; }
+      if(!settled){
+        if(attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+        settled = true; clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'Room ' + code + ' could not be reached after several attempts. Check the code and that the host is still in the lobby.'); mpTeardownPeer(); return;
+      }
       leaveRoom('Connection to the room was lost. Returned to the main menu.');
     });
     conn.on('error', ()=>{
-      if(settled) return; settled = true; clearTimeout(giveUp); resetMpBusyButtons();
+      if(settled) return;
+      if(attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+      settled = true; clearTimeout(giveUp); resetMpBusyButtons();
       mpError('mpJoinError', 'Could not connect to that room.'); mpTeardownPeer();
     });
   });
   peer.on('error', err=>{
-    if(settled) return; settled = true; clearTimeout(giveUp); resetMpBusyButtons();
+    if(settled) return;
+    if(err && err.type === 'peer-unavailable' && attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+    settled = true; clearTimeout(giveUp); resetMpBusyButtons();
     mpError('mpJoinError', (err && err.type === 'peer-unavailable')
       ? 'Room ' + code + ' was not found. Check the 6-digit code and that the host is still in the lobby.'
       : 'Could not reach the matchmaking relay. Check your internet connection and try again.');
     mpTeardownPeer();
   });
 }
+// Room server transport supersedes the older browser-only PeerJS connector.
+function startHosting(){ connectMpServer('host'); }
+function startJoining(code){ connectMpServer('join', code); }
+try{ $('mpServerAddress').value=localStorage.getItem('astrillion_mp_server') || ''; }catch(e){}
 function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
 if(location.hash === '#mp'){
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
@@ -1519,7 +1571,7 @@ $('mpJoinBtn').addEventListener('click', ()=>{
   if($('mpJoinBtn').disabled) return;
   const code = $('mpCodeInput').value.trim();
   mpError('mpJoinError');
-  if(code.length !== 6){ mpError('mpJoinError', 'Enter the 6-digit room code.'); return; }
+  if(!/^\d{6}$/.test(code)){ mpError('mpJoinError', 'Enter the six digit room code.'); return; }
   mpLeaving = false;
   $('mpJoinBtn').disabled = true; $('mpJoinBtn').textContent = 'Connecting…';
   startJoining(code);
@@ -1581,6 +1633,32 @@ function renderMpWait(){
     row.append(who, stat); list.appendChild(row);
   });
 }
+function renderMpRaceBar(){
+  const bar=$('mpRaceBar');
+  if(!bar || !mpActive || !mpPlayers.length || mpFinished){ if(bar) bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  const track=$('mpRaceTrack'); track.innerHTML='';
+  const entries=mpPlayers.map((p,i)=>{
+    const st=mpStatuses.get(p.id) || {};
+    let value=st.finished ? gameQuestions.length : (st.qIndex || 0);
+    if(p.id===mpId && !mpRoundSubmitted && gameQuestions.length) value=qIndex + (1 - timeLeft/SECONDS_PER_QUESTION)*.85;
+    if(mpRoundSubmitted && p.id===mpId) value=qIndex+1;
+    return {p,value,i};
+  }).sort((a,b)=>a.value-b.value);
+  const rawMin=Math.min(...entries.map(e=>e.value)), rawMax=Math.max(...entries.map(e=>e.value));
+  const range=Math.max(2.5, rawMax-rawMin), center=(rawMin+rawMax)/2;
+  const min=center-range/2, max=center+range/2;
+  entries.forEach((e,order)=>{
+    let value=e.value;
+    if(rawMax-rawMin < 0.05) value=min + range*(entries.length===1?.5:(order/(entries.length-1)));
+    const marker=document.createElement('div');
+    marker.className='race-marker '+['sun','earth','asteroid','moon','star'][e.i%5];
+    marker.style.top=(100-(Math.max(min,Math.min(max,value))-min)/range*100)+'%';
+    marker.title=e.p.name;
+    marker.setAttribute('aria-label',e.p.name);
+    track.appendChild(marker);
+  });
+}
 function renderMpRound(results){
   const board = $('mpRoundBoard'); board.innerHTML = '';
   const submitted = results.length, total = mpPlayers.length;
@@ -1614,7 +1692,7 @@ function renderMpResults(results){
 function mpHandleFinish(){
   mpFinished = true; clearInterval(mpProgressId); mpProgressId = null;
   $('questionBar').classList.add('hidden'); $('answerBar').classList.add('hidden');
-  $('feetCorner').classList.add('hidden'); $('scoreCorner').classList.add('hidden'); $('comms').classList.add('hidden');
+  $('feetCorner').classList.add('hidden'); $('scoreCorner').classList.add('hidden'); $('comms').classList.add('hidden'); $('mpRaceBar').classList.add('hidden');
   clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
   $('rocketWrap').classList.add('hidden');
   mpStatuses.set(mpId, { finished:true, score, feet, qIndex });
@@ -1624,6 +1702,7 @@ function mpHandleFinish(){
 function mpStartMatch(seed, players){
   if(Array.isArray(players)) mpPlayers = players;
   mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now(); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
+  $('mpRaceBar').classList.remove('hidden'); renderMpRaceBar();
   showMp(null); homeScreen.style.display = 'none'; $('intro').classList.add('hidden');
   startGame(seed);
   clearInterval(mpProgressId);
@@ -1633,13 +1712,15 @@ function mpHandleMessage(m){
   switch(m.t){
     case 'hosted':
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
+      resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
-      $('mpLobbyUrl').textContent = 'Other players: open this page, tap Multiplayer → Join Room, and enter this code';
+      $('mpLobbyUrl').textContent = 'Other players: open Multiplayer → Join Room and enter this room ID exactly';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
       mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
       break;
     case 'joined':
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = false; mpCode = m.code; mpPlayers = m.players || [];
+      resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
       $('mpLobbyUrl').textContent = 'Connected to host · ' + m.players.length + ' player(s) in room';
       $('mpLobbyKicker').textContent = 'Waiting Room';
@@ -1652,7 +1733,7 @@ function mpHandleMessage(m){
       mpHandleMessage._s = true; mpStartMatch(m.seed, m.players);
       break;
     case 'progress':
-      mpStatuses.set(m.id, m); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
+      mpStatuses.set(m.id, m); renderMpRaceBar(); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
       break;
     case 'question-progress':
       if(!mpRoundSubmitted){ $('mpQuestionProgress').classList.remove('hidden'); $('mpQuestionProgress').textContent = `${m.submitted} of ${m.total} submitted`; }
@@ -1662,10 +1743,12 @@ function mpHandleMessage(m){
       break;
     case 'finished':
       mpStatuses.set(m.id, { ...(mpStatuses.get(m.id) || {}), ...m, finished: true }); mpPlayers = m.players || mpPlayers;
+      renderMpRaceBar();
       if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
       break;
     case 'player-left':
       mpPlayers = (m.players || []).filter(p=>p.id !== m.id); mpStatuses.delete(m.id);
+      renderMpRaceBar();
       if(!$('mpWaiting').classList.contains('hidden')) renderMpWait(); else renderMpPlayers();
       break;
     case 'results':
@@ -1684,6 +1767,7 @@ function mpHandleMessage(m){
       break;
     case 'error':
       clearTimeout(mpJoinTimer);
+      resetMpBusyButtons();
       if(!mpId && !mpIsHost){ mpError('mpJoinError', m.msg || 'Room not found.'); mpError('mpMenuError', m.msg || ''); }
       else mpError('mpLobbyError', m.msg || '');
       mpResetRoomState();

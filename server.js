@@ -156,7 +156,10 @@ function handleMessage(conn, msg) {
   const name = String(msg.name || 'Player').slice(0, 18) || 'Player';
 
   if (msg.t === 'host') {
-    const code = String(msg.code || '');
+    let code = String(msg.code || '');
+    if (!code) {
+      do { code = String(crypto.randomInt(0, 1000000)).padStart(6, '0'); } while (rooms.has(code));
+    }
     if (!/^\d{6}$/.test(code)) return send(conn, { t: 'error', msg: 'Invalid room code.' });
     if (rooms.has(code)) return send(conn, { t: 'error', msg: 'That room code is already in use.' });
     const room = { code, hostId: conn.id, phase: 'lobby', seed: null, members: new Map(), deleted: false };
@@ -186,6 +189,7 @@ function handleMessage(conn, msg) {
       if (playersList(room).length < 2) return send(conn, { t: 'error', msg: 'At least 2 players are needed to start.' });
       room.phase = 'playing';
       room.seed = (typeof msg.seed === 'number' ? msg.seed : 0) >>> 0;
+      room.questionSubmissions = new Map();
       for (const m of room.members.values()) { m.finished = false; m.score = 0; m.feet = 0; m.timeMs = 0; }
       broadcast(room, { t: 'start', seed: room.seed, players: playersList(room) });
       break;
@@ -202,6 +206,24 @@ function handleMessage(conn, msg) {
       member.score = msg.score | 0; member.feet = msg.feet | 0; member.timeMs = msg.timeMs | 0;
       broadcast(room, { t: 'finished', id: conn.id, name: member.name, score: member.score, feet: member.feet, finished: true, players: playersList(room) });
       checkComplete(room);
+      break;
+    }
+    case 'q-submit': {
+      if (room.phase !== 'playing') break;
+      if (!room.questionSubmissions) room.questionSubmissions = new Map();
+      if (room.questionSubmissions.has(conn.id)) break;
+      room.questionSubmissions.set(conn.id, {
+        id: conn.id, name: member.name, input: String(msg.input || ''),
+        gained: msg.gained | 0, tier: String(msg.tier || 'No signal'),
+        score: msg.score | 0, qIndex: msg.qIndex | 0,
+      });
+      const active = [...room.members.values()].filter(m => !m.left);
+      broadcast(room, { t: 'question-progress', submitted: room.questionSubmissions.size, total: active.length });
+      if (active.length && active.every(m => room.questionSubmissions.has(m.id))) {
+        const results = active.map(m => room.questionSubmissions.get(m.id));
+        room.questionSubmissions.clear();
+        broadcast(room, { t: 'question-results', results });
+      }
       break;
     }
     case 'again': {
