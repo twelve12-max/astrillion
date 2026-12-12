@@ -1241,8 +1241,9 @@ function mpCandidates(){
   push(mpNormalizeServer(mpTypedServer()));
   if(location.host) push(`${mpIsHttps() ? 'wss:' : 'ws:'}//${location.host}/mp`);
   if(location.hostname){
-    push(`ws://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
-    if(mpIsHttps()) push(`wss://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
+    if(!mpIsHttps()) push(`ws://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
+    // On HTTPS pages, don't auto-guess ws://<website-domain>:8787 (it is not
+    // a LAN address); the user must provide the LAN server address or use LAN.
   } else {
     // Local file page: still check a multiplayer server on this same computer.
     push(`ws://127.0.0.1:${MP_DEFAULT_PORT}/mp`);
@@ -1262,8 +1263,16 @@ function mpUnreachableText(tried, blocked){
   const origin = (location.host ? location.origin : 'file:// (local file)');
   const list = tried && tried.length ? tried.join(', ') : 'no WebSocket address';
   let txt = `Multiplayer server unreachable. The page tried ${list} (page origin: ${origin}). Make sure \`node server.js\` is running on the host device, then open the http://192.168.x.x:${MP_DEFAULT_PORT} address it prints.`;
-  if(blocked && blocked.length){
-    txt = `This page is served over HTTPS, so the browser blocks LAN WebSocket connections (${blocked.join(', ')}). Multiplayer needs the http:// address printed by \`node server.js\` on the host device — enter that address in “LAN server address” above and tap “Open LAN game page”.`;
+  if(location.protocol === 'https:'){
+    const attempted = []
+      .concat(tried || [], blocked || [])
+      .filter(Boolean);
+    const siteHost = location.hostname || 'your web host';
+    txt = `This HTTPS page cannot open insecure LAN WebSocket connections. The address \`${siteHost}:${MP_DEFAULT_PORT}\` is your website host, not your computer's LAN address. ` +
+      `On the computer running multiplayer, restart it with \`node server.js\`; copy the address it prints after \`On this Wi-Fi:\`, for example \`http://192.168.1.20:${MP_DEFAULT_PORT}\`. ` +
+      `Clear “LAN server address”, type ONLY that printed LAN address, then tap “Open LAN game page” — or open it directly. Do not type \`${siteHost}\`, and do not use \`http://127.0.0.1\`.`;
+    if(attempted.length) txt += ` Attempted: ${attempted.join(', ')}.`;
+    txt += ` (Browser mixed-content rule; a static HTTPS host cannot run LAN rooms by itself.)`;
   }
   return txt;
 }
