@@ -718,10 +718,9 @@
 <!-- LAN multiplayer: menu / join / lobby / waiting / results -->
 <div id="mpMenu" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Multiplayer menu">
   <div class="mp-card">
-    <div class="kicker">Same Wi-Fi + Internet</div>
+    <div class="kicker">Same Wi-Fi</div>
     <h2>Multiplayer</h2>
-    <p>Connect to the same Astrillion multiplayer server, then host a room or enter its six digit code. The host must keep the server running.</p>
-    <div class="mp-server-field"><label for="mpServerAddress">Multiplayer server address</label><input class="mp-server-input" id="mpServerAddress" type="url" placeholder="wss://your-server.example/mp"><small>Use the WSS address provided by the host. On the same device, you can use ws://localhost:8787/mp.</small></div>
+    <p>Everyone opens the host&rsquo;s Wi-Fi game address. The host starts the included server, then shares the six digit room code.</p>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -863,7 +862,6 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 // ---- Config ----------------------------------------------------------
 const QUESTIONS_FILE = '3v75djskw90ln2.csv';
@@ -1274,15 +1272,12 @@ function mpSend(obj){
   if(mpSocket && mpSocket.readyState === WebSocket.OPEN){ try{ mpSocket.send(JSON.stringify(obj)); }catch(e){} }
 }
 function mpServerAddress(){
-  let value=$('mpServerAddress').value.trim();
-  if(!value && location.protocol.startsWith('http')) value=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/mp';
-  if(value && !/\/mp(?:\?|#|$)/.test(value)) value=value.replace(/\/$/,'')+'/mp';
-  return value;
+  if(!location.host || !['http:','https:'].includes(location.protocol)) return '';
+  return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/mp';
 }
 function connectMpServer(role, code){
   const address=mpServerAddress();
-  if(!address){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Enter the multiplayer server address.'); return; }
-  try{ localStorage.setItem('astrillion_mp_server', $('mpServerAddress').value.trim()); }catch(e){}
+  if(!address){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Open the game from the host’s Wi-Fi address to use multiplayer.'); return; }
   let ws;
   try{ ws=new WebSocket(address); }catch(e){ resetMpBusyButtons(); mpError(role==='host'?'mpMenuError':'mpJoinError','Invalid multiplayer server address.'); return; }
   mpSocket=ws;
@@ -1548,7 +1543,6 @@ function startJoining(code, attempt){
 // Room server transport supersedes the older browser-only PeerJS connector.
 function startHosting(){ connectMpServer('host'); }
 function startJoining(code){ connectMpServer('join', code); }
-try{ $('mpServerAddress').value=localStorage.getItem('astrillion_mp_server') || ''; }catch(e){}
 function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
 if(location.hash === '#mp'){
   try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
@@ -1714,7 +1708,7 @@ function mpHandleMessage(m){
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
       resetMpBusyButtons();
       $('mpRoomCode').textContent = m.code;
-      $('mpLobbyUrl').textContent = 'Other players: open Multiplayer → Join Room and enter this room ID exactly';
+      $('mpLobbyUrl').textContent = 'Other players: open this game on the same Wi-Fi, then enter this six digit code';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
       mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
       break;
