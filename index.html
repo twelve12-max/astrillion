@@ -404,9 +404,15 @@
     background:rgba(3,6,12,.92); border:1px solid var(--line); padding:7px 10px; pointer-events:none; }
   .icon-btn.mp{ opacity:.55; cursor:not-allowed; }
   .icon-btn.mp:hover{ border-color:var(--line); color:var(--cream-dim); background:rgba(255,255,255,.04); }
-  .callsign-chip{ max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    font-size:.68rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
-    border:1px solid var(--line); padding:8px 11px; color:var(--amber-bright); background:rgba(255,179,107,.07); }
+  .callsign-btn{ display:inline-flex; align-items:center; gap:8px; height:40px; flex:none;
+    border:1px solid var(--line); padding:0 12px 0 10px; background:rgba(255,179,107,.07); color:var(--amber-bright);
+    cursor:pointer; transition:border-color .2s, background .2s, color .2s; max-width:180px; }
+  .callsign-btn svg{ width:16px; height:16px; flex:none; }
+  .callsign-btn:hover, .callsign-btn:focus-visible{ border-color:var(--acc); background:rgba(255,179,107,.14); outline:none; }
+  .callsign-text{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; min-width:0; text-align:left; }
+  .callsign-text small{ font-size:.56rem; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--cream-dim); }
+  .callsign-text b{ max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:.74rem; font-weight:600; letter-spacing:.08em; color:var(--amber-bright); }
 
   .home-main{ flex:1; min-height:0; display:grid; grid-template-columns:252px 1fr 252px; gap:18px; padding:22px 26px; position:relative; z-index:1; }
   .hpanel{ border:1px solid var(--line); background:rgba(3,6,12,.48); backdrop-filter:blur(8px); padding:16px; overflow:hidden; }
@@ -476,7 +482,8 @@
   @media (max-width:900px){
     .home-main{ grid-template-columns:1fr; padding:18px; overflow-y:auto; }
     .hpanel.side{ display:none; }
-    .callsign-chip{ display:none; }
+    .callsign-text small{ display:none; }
+    .callsign-btn{ max-width:120px; }
     .home-clockwrap{ display:none; }
   }
 
@@ -502,6 +509,8 @@
   .mp-list{ text-align:left; margin:16px 0; border-top:1px solid var(--line); }
   .mp-row{ display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid rgba(255,255,255,.08); font-size:.92rem; }
   .mp-row .who{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mp-row .who.who-editable{ cursor:pointer; border-bottom:1px dotted var(--cream-dim); }
+  .mp-row .who.who-editable:hover, .mp-row .who.who-editable:focus-visible{ color:var(--acc); border-color:var(--acc); outline:none; }
   .mp-row .tag{ font-size:.6rem; font-weight:700; letter-spacing:.2em; padding:4px 8px; border:1px solid var(--acc); color:var(--acc); }
   .mp-row .tag.you{ border-color:var(--line); color:var(--cream-dim); }
   .mp-row .stat{ font-variant-numeric:tabular-nums; color:var(--cream-dim); font-size:.8rem; white-space:nowrap; }
@@ -604,10 +613,10 @@
       <div class="home-brand"><b>ASTRILLION</b><span>Mission Control &middot; Beacon-1</span></div>
       <div class="home-top-right">
         <div class="home-clockwrap"><span class="lbl">Mission time</span><b id="homeClock">--:--:-- UTC</b></div>
-        <button class="icon-btn" id="userBtn" data-tip="Operator callsign" aria-label="Edit username / callsign">
+        <button class="callsign-btn" id="userBtn" aria-label="Change your callsign">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <span class="callsign-text"><small>Callsign</small><b id="callsignChip">Commander</b></span>
         </button>
-        <span class="callsign-chip" id="callsignChip">Commander</span>
         <button class="icon-btn" id="settingsBtn" data-tip="Settings" aria-label="Open settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -668,12 +677,7 @@
       <span>Reduce motion<small>Replaces the launch wipe with a short fade and calms ambient animation.</small></span>
       <input type="checkbox" id="reduceMotionToggle" aria-label="Reduce motion">
     </div>
-    <div class="modal-row">
-      <span>Operator callsign<small id="settingsCallsign">Commander</small></span>
-      <button class="ghost-btn" id="settingsEditUser">Edit</button>
-    </div>
     <div class="modal-actions">
-      <button class="ghost-btn" id="resetOperatorBtn">Reset operator</button>
       <button class="cta" id="settingsCloseBtn">Done</button>
     </div>
   </div>
@@ -683,7 +687,7 @@
 <div id="callsignModal" class="home-modal hidden" role="dialog" aria-modal="true" aria-labelledby="callsignTitle">
   <div class="modal-card">
     <h2 id="callsignTitle">Operator callsign</h2>
-    <p>Your display name on the Mission Control board. Saved locally in this browser only.</p>
+    <p>Your display name on the Mission Control board and in multiplayer rooms. A fresh random callsign is assigned each time you open Astrillion; changes here only last for this session.</p>
     <input type="text" id="callsignInput" maxlength="18" autocomplete="off" placeholder="e.g. Commander">
     <div class="modal-actions">
       <button class="ghost-btn" id="callsignCancelBtn">Cancel</button>
@@ -1129,12 +1133,27 @@ $('crashAgainBtn').addEventListener('click', startGame);
 const homeScreen = $('homeScreen'), wipe = $('wipe'), launchBtn = $('launchBtn');
 let launching = false, homeDone = false;
 const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+// Callsign persistence is session-scoped on purpose: everyone gets a fresh
+// random callsign each time they open Astrillion (new tab/browser session);
+// renaming mid-session (including from a multiplayer lobby) sticks until then.
+const sessionStore = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }, del(k){ try{ sessionStorage.removeItem(k); }catch(e){} } };
+const CALLSIGN_COLORS = ['Red','Blue','Green','Amber','Violet','Silver','Crimson','Cyan','Gold'];
+const CALLSIGN_WORDS  = ['Cheetah','Falcon','Comet','Rocket','Tiger','Hawk','Wolf','Nova','Phoenix'];
+const CALLSIGN_NUMS   = ['1','2','3','4','5','6','7','8','9'];
+function randomCallsign(){
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  return pick(CALLSIGN_COLORS) + pick(CALLSIGN_WORDS) + pick(CALLSIGN_NUMS);
+}
 function applyCallsign(name){
-  const clean = (name || '').trim().replace(/\s+/g,' ').slice(0,18) || 'Commander';
-  $('callsignChip').textContent = clean; $('opName').textContent = clean; $('settingsCallsign').textContent = clean;
+  const clean = (name || '').trim().replace(/\s+/g,' ').slice(0,18) || randomCallsign();
+  $('callsignChip').textContent = clean; $('opName').textContent = clean;
   return clean;
 }
-applyCallsign(store.get('astrillion_callsign'));
+(function initCallsign(){
+  let name = sessionStore.get('astrillion_callsign');
+  if(!name){ name = randomCallsign(); sessionStore.set('astrillion_callsign', name); }
+  applyCallsign(name);
+})();
 const rmToggle = $('reduceMotionToggle');
 const prefersRM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const savedRM = store.get('astrillion_reduce_motion');
@@ -1162,13 +1181,18 @@ function openModal(id){ $(id).classList.remove('hidden'); }
 function closeModal(id){ $(id).classList.add('hidden'); }
 $('settingsBtn').addEventListener('click', ()=>openModal('settingsModal'));
 $('settingsCloseBtn').addEventListener('click', ()=>closeModal('settingsModal'));
-$('userBtn').addEventListener('click', ()=>{ $('callsignInput').value = $('opName').textContent; openModal('callsignModal'); setTimeout(()=>$('callsignInput').focus(), 60); });
-$('settingsEditUser').addEventListener('click', ()=>{ closeModal('settingsModal'); $('userBtn').click(); });
+function openCallsignEditor(){ $('callsignInput').value = $('opName').textContent; openModal('callsignModal'); setTimeout(()=>$('callsignInput').focus(), 60); }
+$('userBtn').addEventListener('click', openCallsignEditor);
 $('callsignCancelBtn').addEventListener('click', ()=>closeModal('callsignModal'));
 $('callsignSaveBtn').addEventListener('click', saveCallsign);
 $('callsignInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') saveCallsign(); });
-function saveCallsign(){ const name = applyCallsign($('callsignInput').value); store.set('astrillion_callsign', name); closeModal('callsignModal'); }
-$('resetOperatorBtn').addEventListener('click', ()=>{ store.del('astrillion_callsign'); applyCallsign(''); });
+function saveCallsign(){
+  const name = applyCallsign($('callsignInput').value);
+  sessionStore.set('astrillion_callsign', name);
+  closeModal('callsignModal');
+  // Renaming from inside a room, before the round starts: tell the other players.
+  if(mpCode && !$('mpLobby').classList.contains('hidden')) mpSend({ t:'rename', name });
+}
 document.querySelectorAll('.home-modal').forEach(m=>m.addEventListener('click', e=>{ if(e.target === m) m.classList.add('hidden'); }));
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape') document.querySelectorAll('.home-modal').forEach(m=>m.classList.add('hidden'));
@@ -1313,6 +1337,12 @@ function mpHostHandleMessage(fromId, msg){
     case 'again-request': {
       const hostMember = [...mpHostRoom.members.values()].find(m=>m.host);
       if(hostMember) mpSendToId(hostMember.id, { t:'again-request', id: fromId });
+      break;
+    }
+    case 'rename': {
+      if(mpHostRoom.phase !== 'lobby') break; // only before the round starts
+      member.name = String(msg.name || member.name || 'Player').slice(0,18) || 'Player';
+      mpHostBroadcast({ t:'lobby', players: mpPlayersList(mpHostRoom) });
       break;
     }
     case 'leave': {
@@ -1466,6 +1496,13 @@ function renderMpPlayers(){
   mpPlayers.forEach(p=>{
     const row = document.createElement('div'); row.className = 'mp-row';
     const who = document.createElement('span'); who.className = 'who'; who.textContent = p.name;
+    if(p.id === mpId){
+      // Only your own name, and only here in the lobby (before Start Game) — renaming mid-match is disabled.
+      who.classList.add('who-editable'); who.title = 'Click to change your callsign';
+      who.tabIndex = 0; who.setAttribute('role','button');
+      who.addEventListener('click', openCallsignEditor);
+      who.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openCallsignEditor(); } });
+    }
     row.appendChild(who);
     if(p.host){ const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'HOST'; row.appendChild(t); }
     if(p.id === mpId){ const t = document.createElement('span'); t.className = 'tag you'; t.textContent = 'YOU'; row.appendChild(t); }
