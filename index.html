@@ -371,6 +371,138 @@
   @keyframes retro{ 0%{ transform:scaleY(1.4); } 85%{ transform:scaleY(1.1); opacity:1; } 100%{ transform:scaleY(0); opacity:0; } }
   #crashRocket.falling:before{ content:''; position:absolute; left:50%; bottom:100%; width:10px; height:120px; margin-left:-5px; filter:blur(3px);
     background:linear-gradient(0deg,rgba(255,140,60,.8),rgba(120,120,130,.5),transparent); }
+
+  /* ---------- Mission Control home + launch transition (frontend only) ---------- */
+  html.reduce-motion *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  #homeScreen{ position:fixed; inset:0; z-index:40; overflow:hidden; background:#03050c; transition:background .6s ease; }
+  #homeMonitor{ position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden;
+    background-image:
+      radial-gradient(ellipse 55% 40% at 50% 0%, rgba(255,179,107,.10), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 85% 100%, rgba(80,120,220,.12), transparent 70%),
+      linear-gradient(rgba(120,170,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,170,255,.07) 1px, transparent 1px),
+      linear-gradient(180deg,#070b1a,#03050c 70%);
+    background-size:100% 100%,100% 100%,56px 56px,56px 56px,100% 100%;
+    transition:transform 1.15s cubic-bezier(.22,.8,.3,1), opacity .9s ease, border-radius 1.15s cubic-bezier(.22,.8,.3,1), box-shadow 1.15s ease; }
+  #homeMonitor:after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(180deg, transparent 0 3px, rgba(255,255,255,.018) 3px 4px); }
+  /* Stage 1: zoom out from the monitor, revealing the control room around it */
+  #homeScreen.stage-zoom-out{ background:transparent; pointer-events:none; }
+  #homeScreen.stage-zoom-out #homeMonitor{ transform:scale(.62) translateY(3vh); border-radius:16px;
+    box-shadow:0 40px 120px rgba(0,0,0,.85), 0 0 0 10px #0b0f1c, 0 0 0 12px rgba(255,255,255,.16); }
+  /* Stage 2a: monitor recedes/dims as the camera turns to the window */
+  #homeScreen.stage-dolly #homeMonitor{ transform:scale(.48) translateY(7vh); opacity:0; }
+
+  .home-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+    padding:20px 26px 16px; border-bottom:1px solid var(--line); position:relative; z-index:2; }
+  .home-brand b{ display:block; font-weight:600; font-size:1.05rem; letter-spacing:.42em; }
+  .home-brand span{ display:block; margin-top:4px; font-size:.62rem; letter-spacing:.22em; color:var(--cream-dim); text-transform:uppercase; }
+  .home-top-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+  .home-clockwrap{ text-align:right; margin-right:6px; }
+  .home-clockwrap b{ display:block; margin-top:2px; font-weight:400; font-variant-numeric:tabular-nums; letter-spacing:.12em; font-size:.85rem; }
+  .icon-btn{ width:40px; height:40px; flex:none; border-radius:10px; border:1px solid var(--line);
+    background:rgba(255,255,255,.04); color:var(--cream); display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative; transition:border-color .2s, background .2s, color .2s; }
+  .icon-btn svg{ width:19px; height:19px; }
+  .icon-btn:hover, .icon-btn:focus-visible{ border-color:var(--acc); color:#fff; background:rgba(255,255,255,.08); outline:none; }
+  .icon-btn[data-tip]:hover:after, .icon-btn[data-tip].show-tip:after, .icon-btn[data-tip]:focus-visible:after{
+    content:attr(data-tip); position:absolute; top:calc(100% + 9px); right:0; white-space:nowrap; z-index:5;
+    font-size:.62rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#fff;
+    background:rgba(3,6,12,.92); border:1px solid var(--line); padding:7px 10px; pointer-events:none; }
+  .icon-btn.mp{ opacity:.55; cursor:not-allowed; }
+  .icon-btn.mp:hover{ border-color:var(--line); color:var(--cream-dim); background:rgba(255,255,255,.04); }
+  .callsign-chip{ max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:.68rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+    border:1px solid var(--line); padding:8px 11px; color:var(--amber-bright); background:rgba(255,179,107,.07); }
+
+  .home-main{ flex:1; min-height:0; display:grid; grid-template-columns:252px 1fr 252px; gap:18px; padding:22px 26px; position:relative; z-index:1; }
+  .hpanel{ border:1px solid var(--line); background:rgba(3,6,12,.48); backdrop-filter:blur(8px); padding:16px; overflow:hidden; }
+  .hpanel h3{ margin:0 0 14px; font-size:.64rem; font-weight:600; letter-spacing:.26em; text-transform:uppercase; color:var(--acc);
+    border-bottom:1px solid var(--line); padding-bottom:10px; }
+  .trow{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.07);
+    font-size:.78rem; color:var(--cream-dim); letter-spacing:.06em; }
+  .trow b{ color:#fff; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.04em; text-align:right; }
+  .sdot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--good); margin-right:8px;
+    box-shadow:0 0 8px 1px rgba(143,207,154,.7); animation:blink 2.2s ease-in-out infinite; vertical-align:1px; }
+  .sdot.amber{ background:var(--acc); box-shadow:0 0 8px 1px rgba(255,179,107,.7); }
+  .plan-row{ display:flex; gap:12px; padding:8px 0; font-size:.78rem; color:var(--cream-dim); border-bottom:1px solid rgba(255,255,255,.07); }
+  .plan-row b{ color:#fff; font-weight:500; }
+  .plan-row .n{ font-variant-numeric:tabular-nums; color:var(--acc); font-weight:600; }
+
+  .home-center{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; min-width:0; padding:6px 4px; }
+  .radar{ position:relative; width:min(270px,42vw,30vh); aspect-ratio:1; border-radius:50%; flex:none;
+    border:1px solid rgba(143,207,154,.45); box-shadow:inset 0 0 40px rgba(80,200,140,.10), 0 0 30px rgba(80,200,140,.10);
+    background:
+      linear-gradient(rgba(143,207,154,.22), rgba(143,207,154,.22)) 50% 0/1px 100% no-repeat,
+      linear-gradient(rgba(143,207,154,.22), rgba(143,207,154,.22)) 0 50%/100% 1px no-repeat,
+      repeating-radial-gradient(circle, transparent 0 32px, rgba(143,207,154,.20) 32px 33px); }
+  .radar .sweep{ position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(from 0deg, rgba(143,207,154,.38), transparent 75deg); animation:hmSweep 4.5s linear infinite; }
+  @keyframes hmSweep{ to{ transform:rotate(360deg); } }
+  .radar .blip{ position:absolute; width:7px; height:7px; border-radius:50%; background:#c9f2d4;
+    box-shadow:0 0 10px 2px rgba(143,207,154,.8); animation:blink 1.8s ease-in-out infinite; }
+  .home-center .kicker{ font-size:.7rem; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--acc); }
+  .home-center h1{ margin:0; font-weight:200; font-size:clamp(2.4rem,7vw,4.6rem); letter-spacing:.22em; line-height:1; text-shadow:0 0 34px rgba(255,179,107,.25); }
+  .home-center p{ margin:0; max-width:48ch; font-size:1rem; line-height:1.6; font-weight:300; color:rgba(255,255,255,.78); }
+  .launch-btn{ padding:18px 56px; font-size:.92rem; margin-top:6px; background:var(--acc); border-color:var(--acc); }
+  .launch-btn:hover:not(:disabled){ background:transparent; color:var(--acc); }
+  .home-center .meta{ justify-content:center; margin:4px 0 0; }
+  .home-center .meta b{ text-transform:none; }
+  .home-foot{ display:flex; justify-content:space-between; gap:14px; padding:14px 26px; border-top:1px solid var(--line);
+    font-size:.64rem; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--cream-dim); position:relative; z-index:2; }
+
+  /* Stage 2/3 set: the control room + observation window the camera dollies through */
+  #controlRoom{ position:fixed; inset:0; z-index:38; pointer-events:none; opacity:0; transition:opacity .6s ease;
+    background:radial-gradient(ellipse at 50% 38%, #1b2340 0%, #0a0e1c 55%, #04060d 100%); }
+  #controlRoom.active{ opacity:1; }
+  .room-window{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(1120px,94vw); height:min(68vh,600px);
+    border:14px solid #11162a; outline:1px solid rgba(255,255,255,.22);
+    box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 0 60px rgba(0,0,0,.35); overflow:hidden; background:#0a1024;
+    transition:transform 1.5s cubic-bezier(.55,0,.25,1), filter 1.5s ease; }
+  .room-window:before{ content:''; position:absolute; left:50%; top:0; bottom:0; width:10px; margin-left:-5px; background:#11162a; z-index:3; }
+  .room-window:after{ content:''; position:absolute; top:50%; left:0; right:0; height:10px; margin-top:-5px; background:#11162a; z-index:3; }
+  .room-window svg{ width:100%; height:100%; display:block; }
+  .room-console{ position:absolute; left:0; right:0; bottom:0; height:17vh; transition:opacity .8s ease, transform .8s ease;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,220,170,.16) 0 46px, transparent 46px 74px),
+      linear-gradient(180deg,#232a47,#070a16 80%); border-top:3px solid #2b3355;
+    -webkit-mask-image:linear-gradient(180deg,black,transparent 92%); mask-image:linear-gradient(180deg,black,transparent 92%); }
+  #controlRoom.dolly .room-window{ transform:translate(-50%,-50%) scale(3.4); }
+  #controlRoom.dolly .room-console{ opacity:0; transform:translateY(34px); }
+  #controlRoom.through{ opacity:0; transition:opacity .9s ease .35s; }
+  #controlRoom.through .room-window{ transform:translate(-50%,-50%) scale(5.2); filter:blur(3px); }
+  /* Stage 3: settle into the real launch-pad scene underneath */
+  body.arrived #viewport{ animation:hmSettle 1.1s cubic-bezier(.2,.8,.3,1); }
+  body.arrived #rocketWrap{ animation:hmSettleRocket 1.1s cubic-bezier(.2,.8,.3,1); }
+  @keyframes hmSettle{ from{ transform:scale(1.14); } to{ transform:scale(1); } }
+  @keyframes hmSettleRocket{ from{ transform:translate(-50%,-50%) scale(1.3); } to{ transform:translate(-50%,-50%) scale(1); } }
+  #homeScreen.reduced-exit{ opacity:0; transition:opacity .35s ease; pointer-events:none; }
+
+  .home-modal{ position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:rgba(3,6,12,.74); backdrop-filter:blur(6px); transition:opacity .3s ease; }
+  .modal-card{ width:min(430px,92vw); background:rgba(10,14,28,.96); border:1px solid var(--line); padding:28px; text-align:left; }
+  .modal-card h2{ margin:0 0 6px; font-size:.78rem; font-weight:600; letter-spacing:.28em; text-transform:uppercase; }
+  .modal-card p{ margin:0 0 18px; font-size:.9rem; line-height:1.55; font-weight:300; color:var(--cream-dim); }
+  .modal-card input[type="text"]{ width:100%; padding:14px 16px; font-size:1rem; color:#fff; background:rgba(3,6,12,.55);
+    border:1px solid rgba(255,255,255,.3); outline:none; font-family:inherit; }
+  .modal-card input[type="text"]:focus{ border-color:var(--acc); }
+  .modal-row{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; border-top:1px solid var(--line); }
+  .modal-row span{ font-size:.9rem; } .modal-row small{ display:block; color:var(--cream-dim); margin-top:3px; font-size:.74rem; line-height:1.45; }
+  .modal-row input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--acc); cursor:pointer; flex:none; }
+  .modal-actions{ display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; }
+  .ghost-btn{ padding:13px 22px; font-weight:600; font-size:.72rem; letter-spacing:.22em; text-transform:uppercase; color:#fff;
+    background:transparent; border:1px solid var(--line); cursor:pointer; }
+  .ghost-btn:hover{ border-color:var(--acc); color:var(--acc); }
+
+  @media (max-height:760px){
+    .home-center{ gap:9px; } .home-center p{ font-size:.92rem; } .radar{ width:min(200px,30vh); }
+  }
+  @media (max-width:900px){
+    .home-main{ grid-template-columns:1fr; padding:18px; overflow-y:auto; }
+    .hpanel.side{ display:none; }
+    .callsign-chip{ display:none; }
+    .home-clockwrap{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -439,7 +571,127 @@
   <button id="submitBtn" disabled>Submit</button>
 </div>
 
-<div id="intro" class="overlay">
+<!-- Control room revealed by the zoom-out, then dolly-through-window -->
+<div id="controlRoom" aria-hidden="true">
+  <div class="room-window">
+    <svg viewBox="0 0 920 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="rwSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#070c24"/><stop offset=".55" stop-color="#27498a"/><stop offset=".82" stop-color="#f2a46a"/><stop offset="1" stop-color="#ffc98a"/>
+        </linearGradient>
+      </defs>
+      <rect width="920" height="520" fill="url(#rwSky)"/>
+      <circle cx="640" cy="340" r="46" fill="#ffdf9e" opacity=".9"/>
+      <circle cx="640" cy="340" r="90" fill="#ffb36b" opacity=".25"/>
+      <path d="M0 380 L180 330 L360 372 L540 326 L720 368 L920 336 V520 H0Z" fill="#3a2c4a" opacity=".85"/>
+      <rect y="430" width="920" height="90" fill="#141021"/>
+      <rect x="452" y="210" width="16" height="220" fill="#0d0f1c"/>
+      <path d="M460 118 L475 208 H445Z" fill="#dfe5f2"/>
+      <rect x="448" y="196" width="24" height="234" fill="#c7cedf"/>
+      <rect x="448" y="258" width="24" height="5" fill="#ff8a3d"/>
+      <path d="M468 300 h44 v6 h-44z M468 340 h44 v6 h-44z" fill="#8a92ac"/>
+      <ellipse cx="460" cy="442" rx="90" ry="14" fill="#ffb98a" opacity=".35"/>
+    </svg>
+  </div>
+  <div class="room-console"></div>
+</div>
+
+<!-- Mission Control home page (initial entry point) -->
+<div id="homeScreen">
+  <div id="homeMonitor">
+    <header class="home-top">
+      <div class="home-brand"><b>ASTRILLION</b><span>Mission Control &middot; Beacon-1</span></div>
+      <div class="home-top-right">
+        <div class="home-clockwrap"><span class="lbl">Mission time</span><b id="homeClock">--:--:-- UTC</b></div>
+        <button class="icon-btn" id="userBtn" data-tip="Operator callsign" aria-label="Edit username / callsign">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </button>
+        <span class="callsign-chip" id="callsignChip">Commander</span>
+        <button class="icon-btn" id="settingsBtn" data-tip="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn mp" id="multiplayerBtn" data-tip="Coming Soon" aria-label="Multiplayer — coming soon" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9.5" r="2.7"/><path d="M17.2 14.7c2.5.3 4.3 2 4.3 4.8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <aside class="hpanel side" aria-label="Telemetry">
+        <h3>Telemetry</h3>
+        <div class="trow"><span><span class="sdot"></span>Uplink</span><b>LOCKED</b></div>
+        <div class="trow"><span>Signal</span><b id="sigVal">98%</b></div>
+        <div class="trow"><span>Fuel load</span><b id="fuelVal">96%</b></div>
+        <div class="trow"><span>Wind aloft</span><b id="windVal">4 kt</b></div>
+        <div class="trow"><span>Operator</span><b id="opName">Commander</b></div>
+        <div class="trow"><span>Mission elapsed</span><b id="homeMet">T+ 00:00:00</b></div>
+        <div class="trow"><span>Beacon-1</span><b>ARMED</b></div>
+      </aside>
+
+      <section class="home-center">
+        <div class="radar" aria-hidden="true"><div class="sweep"></div><span class="blip" style="left:66%;top:32%"></span><span class="blip" style="left:34%;top:62%;animation-delay:-.9s"></span></div>
+        <div class="kicker">Mission Control</div>
+        <h1>ASTRILLION</h1>
+        <p>The last beacon runs on rare ideas. Name what almost nobody else would &mdash; the rarer the answer, the hotter the burn. Seven relay stations stand between this pad and the Moon base.</p>
+        <button class="cta launch-btn" id="launchBtn" disabled>Launch</button>
+        <div class="hint" id="homeLoadHint">Establishing uplink&hellip;</div>
+        <div class="meta"><div><span class="lbl">Objective</span><b>Lunar beacon</b></div><div><span class="lbl">Relays</span><b>7</b></div><div><span class="lbl">Burn window</span><b>30 s</b></div></div>
+      </section>
+
+      <aside class="hpanel side" aria-label="Systems">
+        <h3>Flight plan</h3>
+        <div class="plan-row"><span class="n">01</span><span><b>Launch pad</b> &middot; systems check</span></div>
+        <div class="plan-row"><span class="n">02</span><span><b>Ascent</b> &middot; seven burn windows</span></div>
+        <div class="plan-row"><span class="n">03</span><span><b>Sea of Tranquility</b> &middot; beacon lit</span></div>
+        <h3 style="margin-top:20px">Systems</h3>
+        <div class="trow"><span><span class="sdot"></span>Guidance</span><b>NOMINAL</b></div>
+        <div class="trow"><span><span class="sdot"></span>Comms</span><b>NOMINAL</b></div>
+        <div class="trow"><span><span class="sdot amber"></span>Telemetry</span><b>LIVE</b></div>
+        <div class="trow"><span>Multiplayer</span><b>HOLD</b></div>
+      </aside>
+    </main>
+
+    <footer class="home-foot">
+      <span><span class="sdot"></span>All stations report ready</span>
+      <span>Pad 39A &middot; Dawn window</span>
+    </footer>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div id="settingsModal" class="home-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <h2 id="settingsTitle">Settings</h2>
+    <p>Station preferences for this browser. Gameplay and scoring are unchanged.</p>
+    <div class="modal-row">
+      <span>Reduce motion<small>Shortens the launch-pad camera transition and calms ambient animation.</small></span>
+      <input type="checkbox" id="reduceMotionToggle" aria-label="Reduce motion">
+    </div>
+    <div class="modal-row">
+      <span>Operator callsign<small id="settingsCallsign">Commander</small></span>
+      <button class="ghost-btn" id="settingsEditUser">Edit</button>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="resetOperatorBtn">Reset operator</button>
+      <button class="cta" id="settingsCloseBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Callsign modal -->
+<div id="callsignModal" class="home-modal hidden" role="dialog" aria-modal="true" aria-labelledby="callsignTitle">
+  <div class="modal-card">
+    <h2 id="callsignTitle">Operator callsign</h2>
+    <p>Your display name on the Mission Control board. Saved locally in this browser only.</p>
+    <input type="text" id="callsignInput" maxlength="18" autocomplete="off" placeholder="e.g. Commander">
+    <div class="modal-actions">
+      <button class="ghost-btn" id="callsignCancelBtn">Cancel</button>
+      <button class="cta" id="callsignSaveBtn">Save callsign</button>
+    </div>
+  </div>
+</div>
+
+<div id="intro" class="overlay hidden">
   <div class="hero">
     <div class="kicker">Mission briefing</div>
     <h1>ASTRILLION</h1>
@@ -794,12 +1046,95 @@ $('moonAgainBtn').addEventListener('click', startGame);
 $('orbitAgainBtn').addEventListener('click', startGame);
 $('crashAgainBtn').addEventListener('click', startGame);
 
+// ---- Mission Control home (frontend only; game logic above is unchanged) ----
+const homeScreen = $('homeScreen'), controlRoom = $('controlRoom'), launchBtn = $('launchBtn');
+let launching = false, homeDone = false;
+const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+function applyCallsign(name){
+  const clean = (name || '').trim().replace(/\s+/g,' ').slice(0,18) || 'Commander';
+  $('callsignChip').textContent = clean; $('opName').textContent = clean; $('settingsCallsign').textContent = clean;
+  return clean;
+}
+applyCallsign(store.get('astrillion_callsign'));
+const rmToggle = $('reduceMotionToggle');
+const prefersRM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const savedRM = store.get('astrillion_reduce_motion');
+rmToggle.checked = savedRM !== null ? savedRM === '1' : prefersRM;
+document.documentElement.classList.toggle('reduce-motion', rmToggle.checked);
+rmToggle.addEventListener('change', ()=>{
+  document.documentElement.classList.toggle('reduce-motion', rmToggle.checked);
+  store.set('astrillion_reduce_motion', rmToggle.checked ? '1' : '0');
+});
+const homeT0 = Date.now();
+function tickHomeClock(){
+  const d = new Date();
+  $('homeClock').textContent = [d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(v=>String(v).padStart(2,'0')).join(':') + ' UTC';
+  const t = Math.floor((Date.now()-homeT0)/1000);
+  $('homeMet').textContent = 'T+ ' + [t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+}
+tickHomeClock(); setInterval(tickHomeClock, 1000);
+setInterval(()=>{ if(homeDone) return;
+  $('sigVal').textContent = (96 + Math.round(Math.random()*3)) + '%';
+  $('fuelVal').textContent = (95 + Math.round(Math.random()*2)) + '%';
+  $('windVal').textContent = (3 + Math.round(Math.random()*4)) + ' kt';
+}, 2600);
+
+function openModal(id){ $(id).classList.remove('hidden'); }
+function closeModal(id){ $(id).classList.add('hidden'); }
+$('settingsBtn').addEventListener('click', ()=>openModal('settingsModal'));
+$('settingsCloseBtn').addEventListener('click', ()=>closeModal('settingsModal'));
+$('userBtn').addEventListener('click', ()=>{ $('callsignInput').value = $('opName').textContent; openModal('callsignModal'); setTimeout(()=>$('callsignInput').focus(), 60); });
+$('settingsEditUser').addEventListener('click', ()=>{ closeModal('settingsModal'); $('userBtn').click(); });
+$('callsignCancelBtn').addEventListener('click', ()=>closeModal('callsignModal'));
+$('callsignSaveBtn').addEventListener('click', saveCallsign);
+$('callsignInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') saveCallsign(); });
+function saveCallsign(){ const name = applyCallsign($('callsignInput').value); store.set('astrillion_callsign', name); closeModal('callsignModal'); }
+$('resetOperatorBtn').addEventListener('click', ()=>{ store.del('astrillion_callsign'); applyCallsign(''); });
+document.querySelectorAll('.home-modal').forEach(m=>m.addEventListener('click', e=>{ if(e.target === m) m.classList.add('hidden'); }));
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape') document.querySelectorAll('.home-modal').forEach(m=>m.classList.add('hidden'));
+  if(e.key === 'Enter' && !homeDone && !launchBtn.disabled && homeScreen.style.display !== 'none' && document.querySelector('.home-modal:not(.hidden)') === null) launchFromHome();
+});
+$('multiplayerBtn').addEventListener('click', function(){
+  this.classList.add('show-tip'); setTimeout(()=>this.classList.remove('show-tip'), 1800);
+});
+
+function finishHome(){
+  if(homeDone) return; homeDone = true;
+  homeScreen.style.display = 'none'; controlRoom.style.display = 'none';
+  $('intro').classList.remove('hidden');
+  document.body.classList.remove('arrived');
+  $('startBtn').focus({ preventScroll:true });
+}
+function launchFromHome(){
+  if(launching || homeDone || launchBtn.disabled) return;
+  launching = true; launchBtn.disabled = true; launchBtn.textContent = 'Launching\u2026';
+  const reduced = rmToggle.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced){ homeScreen.classList.add('reduced-exit'); setTimeout(finishHome, 380); return; }
+  controlRoom.classList.add('active');
+  homeScreen.classList.add('stage-zoom-out');            // 1: zoom out from the monitor
+  setTimeout(()=>{                                        // 2: dolly through the window
+    homeScreen.classList.add('stage-dolly');
+    controlRoom.classList.add('dolly');
+  }, 1150);
+  setTimeout(()=>{                                        // 3: clear the glass, settle on the pad
+    controlRoom.classList.add('through');
+    document.body.classList.add('arrived');
+    $('intro').classList.remove('hidden');
+  }, 2250);
+  setTimeout(finishHome, 2900);
+}
+launchBtn.addEventListener('click', launchFromHome);
+
 loadPrompts().then(p=>{
   allPrompts = p;
   $('startBtn').disabled = false;
   $('loadHint').textContent = `${p.length} prompts loaded`;
+  if(!launching && !homeDone) launchBtn.disabled = false;
+  $('homeLoadHint').textContent = `${p.length} prompts loaded · systems nominal`;
 }).catch(err=>{
   $('loadHint').textContent = 'Could not load questions. Serve this from a web server (GitHub Pages, or python -m http.server).';
+  $('homeLoadHint').textContent = 'Uplink failed — check the console / serve over http';
   console.error(err);
 });
 </script>
