@@ -720,7 +720,7 @@
   <div class="mp-card">
     <div class="kicker">Same Wi-Fi + Internet</div>
     <h2>Multiplayer</h2>
-    <p>No server to run and nothing to install. Host a room, share the 6-digit code — friends nearby or anywhere can join straight from this page. Devices connect directly to each other once they find one another, so you&rsquo;ll need a brief moment of internet access to get everyone connected.</p>
+    <p>No server to run and nothing to install. Host a room and share its room ID — friends nearby or anywhere can join from this page. Devices connect directly after a brief internet handshake.</p>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -733,9 +733,9 @@
 <div id="mpJoin" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Join room">
   <div class="mp-card">
     <div class="kicker">Join Room</div>
-    <h2>Enter Code</h2>
-    <p>Enter the 6-digit code the host shared with you.</p>
-    <input class="mp-input" id="mpCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6-DIGIT CODE" aria-label="6 digit room code">
+    <h2>Enter Room ID</h2>
+    <p>Enter the room ID the host shared with you.</p>
+    <input class="mp-input" id="mpCodeInput" type="text" inputmode="text" autocomplete="off" maxlength="80" placeholder="ROOM ID" aria-label="room ID">
     <div class="mp-actions">
       <button class="cta" id="mpJoinBtn">Join</button>
       <button class="ghost-btn" id="mpJoinBack">Back</button>
@@ -1253,7 +1253,6 @@ document.addEventListener('keydown', e=>{
    traffic flows directly device-to-device. The room/lobby/game protocol below
    (host/join/start/status/finish/again/leave messages) is unchanged. */
 const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpRound','mpResults'];
-const MP_PEER_PREFIX = 'astrillion-mp-';
 const MP_PEER_OPTIONS = { debug: 1, config: { iceServers: [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' }
@@ -1434,7 +1433,6 @@ function resetMpBusyButtons(){
 function startHosting(attempt){
   attempt = attempt || 0;
   mpTeardownPeer();
-  const code = genRoomCode();
   let settled = false;
   const giveUp = setTimeout(()=>{
     if(settled) return; settled = true; resetMpBusyButtons();
@@ -1442,11 +1440,14 @@ function startHosting(attempt){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(MP_PEER_PREFIX + code, MP_PEER_OPTIONS); }
+  // PeerJS Cloud does not allow arbitrary custom IDs for every application.
+  // Let the broker assign a valid ID and share that exact ID as the room code.
+  try { peer = new Peer(undefined, MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpMenuError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
     if(settled) return; settled = true; clearTimeout(giveUp);
+    const code = id;
     mpId = id; mpIsHost = true; mpCode = code;
     mpHostRoom = { code, deleted:false, phase:'lobby', seed:null, members: new Map() };
     mpHostRoom.members.set(id, { id, name: mpName(), host:true, conn:null, finished:false, score:0, feet:0, timeMs:0, qIndex:0, left:false });
@@ -1485,7 +1486,7 @@ function startJoining(code, attempt){
   mpPeer = peer;
   peer.on('open', id=>{
     mpId = id;
-    const conn = peer.connect(MP_PEER_PREFIX + code, { reliable:true });
+    const conn = peer.connect(code, { reliable:true });
     mpJoinerConn = conn;
     conn.on('open', ()=>{
       if(settled) return; settled = true; clearTimeout(giveUp);
@@ -1536,7 +1537,7 @@ $('multiplayerBtn').addEventListener('click', openMpMenu);
 $('mpMenuBack').addEventListener('click', ()=>showMp(null));
 $('joinMenuBtn').addEventListener('click', ()=>{ mpError('mpJoinError'); $('mpCodeInput').value = ''; showMp('mpJoin'); setTimeout(()=>$('mpCodeInput').focus(), 60); });
 $('mpJoinBack').addEventListener('click', openMpMenu);
-$('mpCodeInput').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,6); mpError('mpJoinError'); });
+$('mpCodeInput').addEventListener('input', function(){ this.value = this.value.trim().slice(0,80); mpError('mpJoinError'); });
 $('mpCodeInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('mpJoinBtn').click(); });
 
 $('hostRoomBtn').addEventListener('click', ()=>{
@@ -1549,7 +1550,7 @@ $('mpJoinBtn').addEventListener('click', ()=>{
   if($('mpJoinBtn').disabled) return;
   const code = $('mpCodeInput').value.trim();
   mpError('mpJoinError');
-  if(code.length !== 6){ mpError('mpJoinError', 'Enter the 6-digit room code.'); return; }
+  if(!code){ mpError('mpJoinError', 'Enter the room ID the host shared.'); return; }
   mpLeaving = false;
   $('mpJoinBtn').disabled = true; $('mpJoinBtn').textContent = 'Connecting…';
   startJoining(code);
@@ -1691,7 +1692,7 @@ function mpHandleMessage(m){
     case 'hosted':
       clearTimeout(mpJoinTimer); mpJoinConfirmed = true; mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
       $('mpRoomCode').textContent = m.code;
-      $('mpLobbyUrl').textContent = 'Other players: open this page, tap Multiplayer → Join Room, and enter this code';
+      $('mpLobbyUrl').textContent = 'Other players: open Multiplayer → Join Room and enter this room ID exactly';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
       mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
       break;
