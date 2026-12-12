@@ -258,6 +258,18 @@
   #feedback{ position:fixed; left:50%; bottom:164px; transform:translateX(-50%); z-index:5; font-weight:500; font-size:.8rem; letter-spacing:.2em;
     text-transform:uppercase; white-space:nowrap; opacity:0; transition:opacity .25s; }
   #feedback.show{ opacity:1; } #feedback.good{ color:var(--acc); } #feedback.bad{ color:#ff7b70; } #feedback .tier{ color:#fff; }
+  #mpRaceBar{ position:fixed; top:92px; right:28px; bottom:116px; z-index:5; width:42px; pointer-events:none; }
+  #mpRaceBar:before{ content:'RACE'; position:absolute; top:-20px; left:50%; transform:translateX(-50%); color:var(--cream-dim); font-size:.52rem; letter-spacing:.22em; }
+  #mpRaceTrack{ position:absolute; inset:0 19px; border:1px solid rgba(255,255,255,.22); background:rgba(3,6,12,.28); backdrop-filter:blur(8px); }
+  #mpRaceTrack:before,#mpRaceTrack:after{ content:''; position:absolute; left:5px; right:5px; height:1px; background:rgba(255,255,255,.16); }
+  #mpRaceTrack:before{ top:8px; } #mpRaceTrack:after{ bottom:8px; }
+  .race-marker{ position:absolute; left:50%; width:18px; height:18px; transform:translate(-50%,-50%); border:1px solid #fff; box-shadow:0 0 12px currentColor; pointer-events:auto; cursor:help; transition:top .45s cubic-bezier(.2,.8,.2,1); }
+  .race-marker.sun{ border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff5c5,#ffb36b 48%,#c85d49); color:#ffb36b; }
+  .race-marker.earth{ border-radius:50%; background:radial-gradient(circle at 32% 28%,#b9efff 0 18%,#4c9bc8 20% 49%,#315777 51% 70%,#17344f 72%); color:#7ed7ff; }
+  .race-marker.asteroid{ border-radius:38% 55% 45% 50%; background:linear-gradient(135deg,#c5b8a4,#74695f 55%,#38343b); color:#c5b8a4; }
+  .race-marker.moon{ border-radius:50%; background:radial-gradient(circle at 35% 30%,#f1eee1,#9d998d 60%,#57544e); color:#ded8c8; }
+  .race-marker.star{ clip-path:polygon(50% 0,61% 35%,98% 35%,68% 56%,79% 100%,50% 72%,21% 100%,32% 56%,2% 35%,39% 35%); background:#fff1bc; color:#fff1bc; border:0; }
+  @media(max-width:700px){ #mpRaceBar{ right:10px; width:34px; } #mpRaceTrack{ inset:0 15px; } .race-marker{ width:15px; height:15px; } }
   #answerBar{ position:fixed; left:50%; bottom:88px; transform:translateX(-50%); z-index:5; display:flex; width:min(580px,88vw); }
   #answerBar input{ flex:1; min-width:0; padding:15px 18px; font-size:1.05rem; letter-spacing:.03em; color:#fff; background:rgba(3,6,12,.55);
     border:1px solid rgba(255,255,255,.3); border-right:0; outline:none; backdrop-filter:blur(10px); transition:border-color .2s; }
@@ -599,6 +611,7 @@
 <div id="liveTag"><i></i>LIVE<em id="clock" class="hidden">T+ 00:00:00</em></div>
 <div id="feetCorner" class="tel left hidden"><span class="lbl">Altitude</span><span class="num"><span id="feet">0</span><small>FT</small></span></div>
 <div id="scoreCorner" class="tel right hidden"><span class="lbl">Score</span><span class="num"><span id="score">0</span><small>PTS</small></span></div>
+<div id="mpRaceBar" class="hidden" aria-label="Live multiplayer race progress"><div id="mpRaceTrack"></div></div>
 <div id="comms" class="hidden"><b id="stage"></b><span id="chat"></span></div>
 <div id="questionBar" class="hidden"><div id="question"></div><div id="mpQuestionProgress" class="mp-progress hidden"></div><div class="dots" id="dots"></div><div class="ticks" id="ticks"></div></div>
 <div id="speed"></div>
@@ -1028,10 +1041,12 @@ function showQuestion(){
   $('mpQuestionProgress').classList.toggle('hidden', !mpActive);
   $('mpQuestionProgress').textContent = mpActive ? `0 of ${mpPlayers.length} submitted` : '';
   mpRoundSubmitted = false;
+  renderMpRaceBar();
   $('answer').value = ''; $('answer').classList.remove('bad');
   $('answer').disabled = false; $('submitBtn').disabled = true;
   $('feedback').classList.remove('show');
   timeLeft = SECONDS_PER_QUESTION;
+  renderMpRaceBar();
   renderTimer();
   clearInterval(timerId);
   timerId = setInterval(tick, 1000);
@@ -1048,7 +1063,7 @@ function renderTimer(){
 }
 
 function tick(){
-  timeLeft--; renderTimer();
+  timeLeft--; renderTimer(); renderMpRaceBar();
   if (timeLeft <= 0){
     clearInterval(timerId);
     if (!answered){
@@ -1104,6 +1119,7 @@ function submitMultiplayerQuestion(result){
   mpRoundSubmitted = true; lockInput();
   $('mpQuestionProgress').classList.remove('hidden');
   $('mpQuestionProgress').textContent = `Submitted · waiting for ${mpPlayers.length - 1} other player${mpPlayers.length - 1 === 1 ? '' : 's'}`;
+  renderMpRaceBar();
   mpSend({ t:'q-submit', qIndex, input:result.input, gained:result.gained, tier:result.tier, score });
 }
 
@@ -1263,7 +1279,7 @@ function mpResetRoomState(){
   mpStatuses.clear(); clearInterval(mpProgressId); mpProgressId = null; clearTimeout(mpJoinTimer); clearTimeout(mpRoundAdvanceTimer); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
 }
 function returnToHome(){
-  ['questionBar','answerBar','feetCorner','scoreCorner','comms'].forEach(id=>$(id).classList.add('hidden'));
+  ['questionBar','answerBar','feetCorner','scoreCorner','comms','mpRaceBar'].forEach(id=>$(id).classList.add('hidden'));
   clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
   $('rocketWrap').classList.remove('hidden'); hideAllOutros();
   $('intro').classList.add('hidden'); showMp(null);
@@ -1581,6 +1597,32 @@ function renderMpWait(){
     row.append(who, stat); list.appendChild(row);
   });
 }
+function renderMpRaceBar(){
+  const bar=$('mpRaceBar');
+  if(!bar || !mpActive || !mpPlayers.length || mpFinished){ if(bar) bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  const track=$('mpRaceTrack'); track.innerHTML='';
+  const entries=mpPlayers.map((p,i)=>{
+    const st=mpStatuses.get(p.id) || {};
+    let value=st.finished ? gameQuestions.length : (st.qIndex || 0);
+    if(p.id===mpId && !mpRoundSubmitted && gameQuestions.length) value=qIndex + (1 - timeLeft/SECONDS_PER_QUESTION)*.85;
+    if(mpRoundSubmitted && p.id===mpId) value=qIndex+1;
+    return {p,value,i};
+  }).sort((a,b)=>a.value-b.value);
+  const rawMin=Math.min(...entries.map(e=>e.value)), rawMax=Math.max(...entries.map(e=>e.value));
+  const range=Math.max(2.5, rawMax-rawMin), center=(rawMin+rawMax)/2;
+  const min=center-range/2, max=center+range/2;
+  entries.forEach((e,order)=>{
+    let value=e.value;
+    if(rawMax-rawMin < 0.05) value=min + range*(entries.length===1?.5:(order/(entries.length-1)));
+    const marker=document.createElement('div');
+    marker.className='race-marker '+['sun','earth','asteroid','moon','star'][e.i%5];
+    marker.style.top=(100-(Math.max(min,Math.min(max,value))-min)/range*100)+'%';
+    marker.title=e.p.name;
+    marker.setAttribute('aria-label',e.p.name);
+    track.appendChild(marker);
+  });
+}
 function renderMpRound(results){
   const board = $('mpRoundBoard'); board.innerHTML = '';
   const submitted = results.length, total = mpPlayers.length;
@@ -1614,7 +1656,7 @@ function renderMpResults(results){
 function mpHandleFinish(){
   mpFinished = true; clearInterval(mpProgressId); mpProgressId = null;
   $('questionBar').classList.add('hidden'); $('answerBar').classList.add('hidden');
-  $('feetCorner').classList.add('hidden'); $('scoreCorner').classList.add('hidden'); $('comms').classList.add('hidden');
+  $('feetCorner').classList.add('hidden'); $('scoreCorner').classList.add('hidden'); $('comms').classList.add('hidden'); $('mpRaceBar').classList.add('hidden');
   clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
   $('rocketWrap').classList.add('hidden');
   mpStatuses.set(mpId, { finished:true, score, feet, qIndex });
@@ -1624,6 +1666,7 @@ function mpHandleFinish(){
 function mpStartMatch(seed, players){
   if(Array.isArray(players)) mpPlayers = players;
   mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now(); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
+  $('mpRaceBar').classList.remove('hidden'); renderMpRaceBar();
   showMp(null); homeScreen.style.display = 'none'; $('intro').classList.add('hidden');
   startGame(seed);
   clearInterval(mpProgressId);
@@ -1652,7 +1695,7 @@ function mpHandleMessage(m){
       mpHandleMessage._s = true; mpStartMatch(m.seed, m.players);
       break;
     case 'progress':
-      mpStatuses.set(m.id, m); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
+      mpStatuses.set(m.id, m); renderMpRaceBar(); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
       break;
     case 'question-progress':
       if(!mpRoundSubmitted){ $('mpQuestionProgress').classList.remove('hidden'); $('mpQuestionProgress').textContent = `${m.submitted} of ${m.total} submitted`; }
@@ -1662,10 +1705,12 @@ function mpHandleMessage(m){
       break;
     case 'finished':
       mpStatuses.set(m.id, { ...(mpStatuses.get(m.id) || {}), ...m, finished: true }); mpPlayers = m.players || mpPlayers;
+      renderMpRaceBar();
       if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
       break;
     case 'player-left':
       mpPlayers = (m.players || []).filter(p=>p.id !== m.id); mpStatuses.delete(m.id);
+      renderMpRaceBar();
       if(!$('mpWaiting').classList.contains('hidden')) renderMpWait(); else renderMpPlayers();
       break;
     case 'results':
