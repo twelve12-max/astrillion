@@ -1219,9 +1219,11 @@ function mpNormalizeServer(raw){
   raw = (raw || '').trim(); if(!raw) return null;
   let proto = 'ws:', rest = raw;
   const m = raw.match(/^(https?|wss?):\/\/(.+)$/i);
-  if(m){ proto = (m[1].toLowerCase().startsWith('w') || m[1].toLowerCase() === 'https') ? 'wss:' : 'ws:'; rest = m[2]; }
+  if(m){ const scheme = m[1].toLowerCase(); proto = (scheme === 'wss' || scheme === 'https') ? 'wss:' : 'ws:'; rest = m[2]; }
+  rest = rest.replace(/[?#].*$/, '');                 // strip query/hash (e.g. pasted /#mp URLs)
+  rest = rest.replace(/\/+$/, '');                     // strip trailing slash(es)
+  if(rest.endsWith('/mp')) rest = rest.slice(0, -3);   // tolerate pasting the WebSocket URL itself
   rest = rest.replace(/\/+$/, '');
-  if(rest.endsWith('/mp')) rest = rest.slice(0, -3);
   if(!rest.includes(':')) rest += ':8787';
   return `${proto}//${rest}/mp`;
 }
@@ -1241,13 +1243,18 @@ function mpCandidates(){
   if(location.hostname){
     push(`ws://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
     if(mpIsHttps()) push(`wss://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
+  } else {
+    // Local file page: still check a multiplayer server on this same computer.
+    push(`ws://127.0.0.1:${MP_DEFAULT_PORT}/mp`);
+    push(`ws://localhost:${MP_DEFAULT_PORT}/mp`);
   }
   return { urls, blocked };
 }
 function mpLanPageUrl(){
   const typed = mpTypedServer();
   if(!typed) return null;
-  let raw = typed.replace(/^wss?:\/\//i, '').replace(/^https?:\/\//i, '').replace(/\/mp\/?$/i, '').replace(/\/+$/, '');
+  let raw = typed.replace(/^wss?:\/\//i, '').replace(/^https?:\/\//i, '');
+  raw = raw.replace(/[?#].*$/, '').replace(/\/mp\/?$/i, '').replace(/\/+$/, '');
   if(!raw.includes(':')) raw += ':' + MP_DEFAULT_PORT;
   return 'http://' + raw + '/#mp';
 }
