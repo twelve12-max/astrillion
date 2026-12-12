@@ -47,24 +47,28 @@ main menu with "The host has closed the room."
 Single-player works exactly as before (including from `file://` or any static
 host); multiplayer requires opening the page via `node server.js`.
 
-## Troubleshooting: "Multiplayer server unreachable"
+## Troubleshooting
 
 The client tries, in order: your typed LAN server address → same origin →
-same device on port 8787, and the error message lists what it tried plus
-where the page was opened from.
+same device on port 8787, each with a timeout; the button always returns to
+**Host Room / Join** and errors list what was tried plus the page origin.
 
-- **Page opened from `file://`, python (`:8000`), or another port:** the
-  fallback to `:8787` on the same device now handles this if `node server.js`
-  is running there. Otherwise just open the `http://192.168.x.x:8787` address
-  printed by `server.js` directly.
+- **Page opened from `file://`, python (`:8000`), Live Server (`:5500`), or
+  another port:** the fallback to `:8787` on the same device handles this as
+  long as `node server.js` is running there.
 - **Server on another device:** enter its address in
-  *Multiplayer → LAN server address* (e.g. `192.168.1.20:8787`), or open the
-  game from that server's printed address on each phone/computer.
-- **Page hosted on HTTPS (GitHub Pages etc.):** browsers block `ws://` LAN
-  connections from HTTPS pages. Open the game via the server's
-  `http://192.168.x.x:8787` address instead — that is the multiplayer entry
-  point. Static hosting alone cannot run LAN rooms; `server.js` must be
-  running on a device on your Wi-Fi.
+  *Multiplayer → LAN server address* (e.g. `192.168.1.20:8787`).
+- **Page hosted on HTTPS (GitHub Pages, Netlify, etc.):** browsers block
+  insecure `ws://` LAN sockets from HTTPS pages. This is a browser rule, so
+  multiplayer cannot run from a static HTTPS page. The menu detects this:
+  enter the LAN server address (e.g. `192.168.1.20:8787`) and press
+  **Open LAN game page** — it opens `http://192.168.1.20:8787/#mp` with the
+  multiplayer menu ready, where hosting/joining works. Static hosting alone
+  can never run LAN rooms; `server.js` must be running on your Wi-Fi.
+- **Stuck on "Starting Server…":** was a bug in older builds (an HTTPS
+  mixed-content exception aborted the connection attempt). The current build
+  wraps every attempt with timeouts and always restores the buttons; reload
+  to make sure you are on the latest `index.html`.
 - The `server.js` terminal logs each player connection
   (`Player connected from 192.168.x.x`) and rejected wrong-path upgrades, so
-  you can tell whether the browser reached it at all.
+  you can tell whether a browser reached it at all.

@@ -701,8 +701,9 @@
     <div class="mp-server-field">
       <label for="mpServerInput">LAN server address <span>(optional)</span></label>
       <input class="mp-server-input" id="mpServerInput" type="text" inputmode="url" autocomplete="off" placeholder="Auto: this device, port 8787 — or e.g. 192.168.1.20:8787">
-      <small>Leave blank if you opened this page from the address `node server.js` printed. Only set this if the server runs on a different device than this page&rsquo;s host.</small>
+      <small id="mpEnvNote">Leave blank if you opened this page from the address `node server.js` printed. Only set this if the server runs on a different device than this page&rsquo;s host.</small>
     </div>
+    <button class="ghost-btn hidden" id="mpOpenLanBtn" style="width:100%; margin:0 0 8px;">Open LAN game page</button>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -1224,33 +1225,90 @@ function mpNormalizeServer(raw){
   if(!rest.includes(':')) rest += ':8787';
   return `${proto}//${rest}/mp`;
 }
-function mpCandidates(){
-  const urls = []; const push = u=>{ if(u && !urls.includes(u)) urls.push(u); };
+const MP_DEFAULT_PORT = 8787;
+function mpIsHttps(){ return location.protocol === 'https:'; }
+function mpTypedServer(){
   const typed = document.getElementById('mpServerInput');
-  push(mpNormalizeServer((typed && typed.value) || store.get('astrillion_mp_server')));
-  if(location.host){ push(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/mp`); }
-  if(location.hostname){ push(`ws://${location.hostname}:8787/mp`); if(location.protocol === 'https:') push(`wss://${location.hostname}:8787/mp`); }
-  return urls;
+  return (typed && typed.value.trim()) || store.get('astrillion_mp_server') || '';
 }
-function mpUnreachableText(tried){
+// Returns { urls, blocked } — blocked lists ws:// candidates skipped because an
+// HTTPS page cannot open insecure WebSockets (browser mixed-content rule).
+function mpCandidates(){
+  const urls = []; const blocked = [];
+  const push = u=>{ if(!u) return; if(mpIsHttps() && u.startsWith('ws://')){ if(!blocked.includes(u)) blocked.push(u); return; } if(!urls.includes(u)) urls.push(u); };
+  push(mpNormalizeServer(mpTypedServer()));
+  if(location.host) push(`${mpIsHttps() ? 'wss:' : 'ws:'}//${location.host}/mp`);
+  if(location.hostname){
+    push(`ws://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
+    if(mpIsHttps()) push(`wss://${location.hostname}:${MP_DEFAULT_PORT}/mp`);
+  }
+  return { urls, blocked };
+}
+function mpLanPageUrl(){
+  const typed = mpTypedServer();
+  if(!typed) return null;
+  let raw = typed.replace(/^wss?:\/\//i, '').replace(/^https?:\/\//i, '').replace(/\/mp\/?$/i, '').replace(/\/+$/, '');
+  if(!raw.includes(':')) raw += ':' + MP_DEFAULT_PORT;
+  return 'http://' + raw + '/#mp';
+}
+function mpUnreachableText(tried, blocked){
   const origin = (location.host ? location.origin : 'file:// (local file)');
-  let txt = `Multiplayer server unreachable. Tried: ${tried && tried.length ? tried.join(', ') : 'no address'}. This page was opened from ${origin}. On the host device run \`node server.js\`, then open the http://192.168.x.x:8787 address it prints on this device — or enter that address in “LAN server address” above.`;
-  if(location.protocol === 'https:') txt += ' Note: this page is HTTPS, and browsers block ws:// LAN connections from HTTPS pages — open the game via the http:// address printed by server.js instead.';
+  const list = tried && tried.length ? tried.join(', ') : 'no WebSocket address';
+  let txt = `Multiplayer server unreachable. The page tried ${list} (page origin: ${origin}). Make sure \`node server.js\` is running on the host device, then open the http://192.168.x.x:${MP_DEFAULT_PORT} address it prints.`;
+  if(blocked && blocked.length){
+    txt = `This page is served over HTTPS, so the browser blocks LAN WebSocket connections (${blocked.join(', ')}). Multiplayer needs the http:// address printed by \`node server.js\` on the host device — enter that address in “LAN server address” above and tap “Open LAN game page”.`;
+  }
   return txt;
 }
+function closeMpSocket(){
+  if(mpWs){ try{ mpWs.onclose = null; mpWs.onerror = null; mpWs.close(); }catch(e){} mpWs = null; }
+}
 function ensureMpWs(onDone){
-  if(mpWs && mpWs.readyState === 1){ onDone(null, mpConnectedOrigin, []); return; }
-  const tried = [], cands = mpCandidates();
-  if(!cands.length){ onDone(new Error('unreachable'), null, tried); return; }
+  let finished = false;
+  let watchdog = null;
+  const finish = (err, origin, tried, blocked)=>{
+    if(finished) return;
+    finished = true;
+    clearTimeout(watchdog);
+    if(err){
+      closeMpSocket();
+      try{ onDone(err, origin, tried || [], blocked || []); } finally { resetMpBusyButtons(); }
+      return;
+    }
+    onDone(null, origin, tried || [], blocked || []);
+  };
+  if(mpWs && mpWs.readyState === 1){ finish(null, mpConnectedOrigin, [], []); return; }
+  closeMpSocket();
+  const { urls, blocked } = mpCandidates();
+  const tried = [];
+  if(!urls.length){ finish(new Error('unreachable'), null, tried, blocked); return; }
+  watchdog = setTimeout(()=>finish(new Error('timeout'), null, tried, blocked), 9000);
   let i = 0;
   const tryNext = ()=>{
-    if(i >= cands.length){ onDone(new Error('unreachable'), null, tried); return; }
-    const url = cands[i++]; tried.push(url);
-    const ws = new WebSocket(url); mpWs = ws;
+    if(finished) return;
+    if(i >= urls.length){ clearTimeout(watchdog); finish(new Error('unreachable'), null, tried, blocked); return; }
+    const url = urls[i++]; tried.push(url);
+    let ws;
+    try { ws = new WebSocket(url); }
+    catch (e) { // e.g. mixed content / malformed URL — never leave the UI hanging
+      if(mpIsHttps() && url.startsWith('ws://') && !blocked.includes(url)) blocked.push(url);
+      tryNext(); return;
+    }
+    mpWs = ws;
     let settled = false;
-    const fail = ()=>{ if(settled) return; settled = true; clearTimeout(timer); try{ ws.close(); }catch(e){} if(mpWs === ws) mpWs = null; tryNext(); };
-    const timer = setTimeout(fail, 2500);
-    ws.onopen = ()=>{ if(settled) return; settled = true; clearTimeout(timer); mpConnectedOrigin = url.replace(/^ws/, 'http').replace(/\/mp$/, ''); onDone(null, mpConnectedOrigin, tried); };
+    const fail = ()=>{
+      if(settled) return; settled = true; clearTimeout(timer);
+      try{ ws.onclose = null; ws.close(); }catch(e){}
+      if(mpWs === ws) mpWs = null;
+      tryNext();
+    };
+    const timer = setTimeout(fail, 3000);
+    ws.onopen = ()=>{
+      if(settled) return; settled = true; clearTimeout(timer);
+      clearTimeout(watchdog);
+      mpConnectedOrigin = url.replace(/^ws/, 'http').replace(/\/mp$/, '');
+      finish(null, mpConnectedOrigin, tried, blocked);
+    };
     ws.onerror = fail;
     ws.onclose = ()=>{
       if(!settled){ fail(); return; }
@@ -1262,12 +1320,25 @@ function ensureMpWs(onDone){
   };
   tryNext();
 }
+const mpLanBtn = $('mpOpenLanBtn');
+function refreshMpEnvironment(){
+  const lan = mpLanPageUrl();
+  mpLanBtn.classList.toggle('hidden', !(mpIsHttps() && lan));
+  mpLanBtn.onclick = ()=>{ if(lan) location.href = lan; };
+  $('mpEnvNote').textContent = mpIsHttps()
+    ? 'This page is served over HTTPS. Browsers block ws:// LAN connections from HTTPS pages, so multiplayer opens on the LAN server page instead (http://…:8787). Enter the server address below.'
+    : '';
+}
 $('mpServerInput').value = store.get('astrillion_mp_server') || '';
 $('mpServerInput').addEventListener('change', function(){
   const v = this.value.trim();
   if(v) store.set('astrillion_mp_server', v); else store.del('astrillion_mp_server');
 });
-function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
+function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); refreshMpEnvironment(); }
+if(location.hash === '#mp'){
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  setTimeout(openMpMenu, 120);
+}
 $('multiplayerBtn').addEventListener('click', openMpMenu);
 $('mpMenuBack').addEventListener('click', ()=>showMp(null));
 $('joinMenuBtn').addEventListener('click', ()=>{ mpError('mpJoinError'); $('mpCodeInput').value = ''; showMp('mpJoin'); setTimeout(()=>$('mpCodeInput').focus(), 60); });
@@ -1276,29 +1347,50 @@ $('mpCodeInput').addEventListener('input', function(){ this.value = this.value.r
 $('mpCodeInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('mpJoinBtn').click(); });
 
 function genRoomCode(){ let c = ''; const a = new Uint32Array(6); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_,i)=>a[i]=Math.floor(Math.random()*1e9))); a.forEach(n=>c += (n % 10)); return c; }
+function resetMpBusyButtons(){
+  $('hostRoomBtn').disabled = false; $('hostRoomBtn').textContent = 'Host Room';
+  $('mpJoinBtn').disabled = false; $('mpJoinBtn').textContent = 'Join';
+}
 $('hostRoomBtn').addEventListener('click', ()=>{
-  mpError('mpMenuError'); mpLeaving = false;
+  if($('hostRoomBtn').disabled) return;
+  mpError('mpMenuError'); mpLeaving = false; refreshMpEnvironment();
   $('hostRoomBtn').disabled = true; $('hostRoomBtn').textContent = 'Starting server…';
-  ensureMpWs((err, _origin, tried)=>{
-    $('hostRoomBtn').disabled = false; $('hostRoomBtn').textContent = 'Host Room';
-    if(err){ mpError('mpMenuError', mpUnreachableText(tried)); return; }
+  ensureMpWs((err, _origin, tried, blocked)=>{
+    resetMpBusyButtons();
+    if(err){ mpError('mpMenuError', mpUnreachableText(tried, blocked)); return; }
     mpCode = genRoomCode(); mpSend({ t:'host', code:mpCode, name:mpName() });
     clearTimeout(mpJoinTimer);
-    mpJoinTimer = setTimeout(()=>{ if(mpCode && !mpId){ mpError('mpMenuError', mpUnreachableText(mpCandidates())); mpCode = null; if(mpWs){ try{ mpWs.close(); }catch(e){} mpWs = null; } } }, 5000);
+    mpJoinTimer = setTimeout(()=>{
+      if(mpCode && !mpId){
+        mpError('mpMenuError', 'Connected to the multiplayer server but it did not confirm the room. Make sure the server is the latest server.js and reload the page.');
+        mpCode = null; closeMpSocket();
+      }
+    }, 5000);
   });
 });
 $('mpJoinBtn').addEventListener('click', ()=>{
+  if($('mpJoinBtn').disabled) return;
   const code = $('mpCodeInput').value.trim();
-  mpError('mpJoinError');
+  mpError('mpJoinError'); refreshMpEnvironment();
   if(code.length !== 6){ mpError('mpJoinError', 'Enter the 6-digit room code.'); return; }
   mpLeaving = false;
   $('mpJoinBtn').disabled = true; $('mpJoinBtn').textContent = 'Searching this Wi-Fi…';
-  const done = ()=>{ $('mpJoinBtn').disabled = false; $('mpJoinBtn').textContent = 'Join'; };
-  ensureMpWs((err, _origin, tried)=>{
-    if(err){ done(); mpError('mpJoinError', 'Room not found on this Wi-Fi network. No multiplayer server answered at: ' + (tried && tried.length ? tried.join(', ') : 'no address') + '. Run `node server.js` on the host device and open its printed http:// address here.'); return; }
-    mpCode = code; mpSend({ t:'join', code, name:mpName() }); done();
+  ensureMpWs((err, _origin, tried, blocked)=>{
+    resetMpBusyButtons();
+    if(err){
+      mpError('mpJoinError', (blocked && blocked.length)
+        ? mpUnreachableText(tried, blocked)
+        : 'Room not found on this Wi-Fi network. No multiplayer server answered at: ' + (tried.length ? tried.join(', ') : 'no address') + '. Run `node server.js` on the host device and open its printed http:// address here.');
+      return;
+    }
+    mpCode = code; mpSend({ t:'join', code, name:mpName() });
     clearTimeout(mpJoinTimer);
-    mpJoinTimer = setTimeout(()=>{ if(mpCode && !mpId){ mpError('mpJoinError', 'Room not found on this Wi-Fi network'); mpResetRoomState(); if(mpWs){ try{ mpWs.close(); }catch(e){} mpWs = null; } } }, 5000);
+    mpJoinTimer = setTimeout(()=>{
+      if(mpCode && !mpId){
+        mpError('mpJoinError', 'Room ' + code + ' was not found on this server. Check the 6-digit code and that the host is still in the lobby.');
+        mpCode = null; leaveRoom();
+      }
+    }, 5000);
   });
 });
 $('mpCopyBtn').addEventListener('click', function(){
