@@ -551,6 +551,67 @@
   .round-board small{ display:block; color:var(--cream-dim); font-size:.72rem; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .round-board .round-points{ color:var(--acc); white-space:nowrap; font-variant-numeric:tabular-nums; }
   .mp-progress{ margin:8px 0 0; color:var(--acc); font-size:.82rem; letter-spacing:.08em; }
+
+  /* Unified Astrillion interface layer */
+  :root{
+    --ui-surface:rgba(12,18,34,.82);
+    --ui-surface-raised:rgba(20,29,49,.9);
+    --ui-border:rgba(190,210,239,.16);
+    --ui-border-strong:rgba(190,210,239,.28);
+    --ui-radius:14px;
+    --ui-radius-sm:9px;
+    --ui-shadow:0 24px 72px rgba(0,0,0,.46);
+  }
+  body{ letter-spacing:.005em; }
+  button,input{ font:inherit; }
+  button{ -webkit-tap-highlight-color:transparent; }
+  :where(button,input,[role="button"]):focus-visible{ outline:2px solid var(--amber-bright); outline-offset:3px; }
+  .home-top{ border-bottom-color:var(--ui-border); }
+  .home-brand b,.home-center h1{ letter-spacing:.16em; }
+  .home-main{ gap:clamp(14px,1.5vw,24px); padding:clamp(16px,2vw,30px); }
+  .hpanel{ border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:linear-gradient(155deg,rgba(17,26,45,.78),rgba(7,12,24,.62));
+    box-shadow:0 12px 36px rgba(0,0,0,.16); backdrop-filter:blur(14px); padding:18px; }
+  .hpanel h3{ letter-spacing:.2em; border-bottom-color:var(--ui-border); }
+  .trow,.plan-row{ border-bottom-color:rgba(190,210,239,.09); }
+  .home-foot{ border-top-color:var(--ui-border); letter-spacing:.15em; }
+  .callsign-btn,.icon-btn{ border-color:var(--ui-border-strong); border-radius:var(--ui-radius-sm); }
+  .callsign-btn{ background:rgba(255,138,61,.08); }
+  .icon-btn{ background:rgba(15,24,42,.68); }
+  .cta,.ghost-btn,#answerBar button{ border-radius:var(--ui-radius-sm); letter-spacing:.14em; transition:transform .18s ease,background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease; }
+  .cta{ background:var(--amber-bright); border:1px solid var(--amber-bright); box-shadow:0 8px 24px rgba(255,138,61,.12); }
+  .cta:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 12px 30px rgba(255,138,61,.2); letter-spacing:.14em; }
+  .cta:disabled{ box-shadow:none; }
+  .ghost-btn{ border-color:var(--ui-border-strong); border-radius:var(--ui-radius-sm); background:rgba(255,255,255,.025); }
+  .ghost-btn:hover{ background:rgba(255,255,255,.07); }
+  .home-modal,.mp-screen{ padding:clamp(16px,3vw,28px); background:rgba(3,7,16,.72); backdrop-filter:blur(12px); }
+  .modal-card,.mp-card{ border:1px solid var(--ui-border-strong); border-radius:var(--ui-radius); background:linear-gradient(150deg,rgba(19,29,49,.97),rgba(8,13,26,.98));
+    box-shadow:var(--ui-shadow); }
+  .modal-card{ padding:clamp(22px,4vw,32px); }
+  .mp-card{ width:min(500px,94vw); padding:clamp(24px,4vw,36px); }
+  .modal-card h2,.mp-card h2{ letter-spacing:.1em; }
+  .mp-card .kicker,.home-center .kicker{ letter-spacing:.22em; }
+  .modal-card input[type="text"],.mp-input{ border:1px solid var(--ui-border-strong); border-radius:var(--ui-radius-sm); background:rgba(3,8,18,.72); }
+  .modal-card input[type="text"]:focus,.mp-input:focus{ border-color:var(--amber-bright); box-shadow:0 0 0 3px rgba(255,208,138,.12); outline:none; }
+  .mp-actions{ gap:10px; }
+  .mp-code{ font-weight:500; letter-spacing:.22em; text-shadow:0 0 26px rgba(255,138,61,.25); }
+  .mp-list,.round-board{ border-top-color:var(--ui-border); }
+  .mp-row,.res-row,.round-board .round-row{ border-bottom-color:rgba(190,210,239,.1); }
+  .mp-row .tag{ border-radius:999px; letter-spacing:.14em; }
+  .res-row{ border-radius:var(--ui-radius-sm); }
+  .res-row.winner{ border-radius:var(--ui-radius-sm); background:rgba(255,138,61,.09); }
+  #mpNotice{ border:1px solid var(--ui-border-strong); border-radius:var(--ui-radius-sm); background:var(--ui-surface-raised); box-shadow:var(--ui-shadow); }
+  #answerBar input{ border-color:var(--ui-border-strong); border-radius:var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
+  #answerBar button{ border-radius:0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
+  @media(max-width:700px){
+    .mp-card{ max-height:calc(100dvh - 32px); padding:24px 20px; }
+    .mp-actions{ gap:9px; }
+    .mp-code{ letter-spacing:.16em; }
+    .home-main{ padding:14px; }
+    .home-foot{ padding:12px 16px; font-size:.57rem; letter-spacing:.1em; }
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cta,.ghost-btn,#answerBar button{ transition:none; }
+  }
 </style>
 </head>
 <body>
