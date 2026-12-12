@@ -695,15 +695,15 @@
 <!-- LAN multiplayer: menu / join / lobby / waiting / results -->
 <div id="mpMenu" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Multiplayer menu">
   <div class="mp-card">
-    <div class="kicker">Local Area Network</div>
+    <div class="kicker">LAN + Internet</div>
     <h2>Multiplayer</h2>
-    <p>Same Wi-Fi only. The host device runs the room (`node server.js`) and announces it every second; other players open the host address shown in the lobby, then join with the 6-digit code.</p>
+    <p>Same Wi-Fi uses the printed local address. Players anywhere use a public <code>wss://…</code> relay. The host runs <code>node server.js</code>; share the room&rsquo;s 6-digit code after connecting.</p>
     <div class="mp-server-field">
-      <label for="mpServerInput">LAN server address <span>(optional)</span></label>
-      <input class="mp-server-input" id="mpServerInput" type="text" inputmode="url" autocomplete="off" placeholder="Auto: this device, port 8787 — or e.g. 192.168.1.20:8787">
-      <small id="mpEnvNote">Leave blank if you opened this page from the address `node server.js` printed. Only set this if the server runs on a different device than this page&rsquo;s host.</small>
+      <label for="mpServerInput">Multiplayer server address <span>(optional)</span></label>
+      <input class="mp-server-input" id="mpServerInput" type="text" inputmode="url" autocomplete="off" placeholder="LAN: http://192.168.1.20:8787 · Internet: wss://…">
+      <small id="mpEnvNote">Blank auto-detects local servers. Enter a printed LAN address or secure <code>wss://</code> relay. Internet play requires <code>cloudflared</code> (or another WSS relay).</small>
     </div>
-    <button class="ghost-btn hidden" id="mpOpenLanBtn" style="width:100%; margin:0 0 8px;">Open LAN game page</button>
+    <button class="ghost-btn hidden" id="mpOpenLanBtn" style="width:100%; margin:0 0 8px;">Open multiplayer page</button>
     <div class="mp-actions">
       <button class="cta" id="hostRoomBtn">Host Room</button>
       <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
@@ -1224,7 +1224,7 @@ function mpNormalizeServer(raw){
   rest = rest.replace(/\/+$/, '');                     // strip trailing slash(es)
   if(rest.endsWith('/mp')) rest = rest.slice(0, -3);   // tolerate pasting the WebSocket URL itself
   rest = rest.replace(/\/+$/, '');
-  if(!rest.includes(':')) rest += ':8787';
+  if(!rest.includes(':')) rest += proto === 'wss:' ? '' : `:${MP_DEFAULT_PORT}`;
   return `${proto}//${rest}/mp`;
 }
 const MP_DEFAULT_PORT = 8787;
@@ -1254,25 +1254,42 @@ function mpCandidates(){
 function mpLanPageUrl(){
   const typed = mpTypedServer();
   if(!typed) return null;
-  let raw = typed.replace(/^wss?:\/\//i, '').replace(/^https?:\/\//i, '');
-  raw = raw.replace(/[?#].*$/, '').replace(/\/mp\/?$/i, '').replace(/\/+$/, '');
-  if(!raw.includes(':')) raw += ':' + MP_DEFAULT_PORT;
-  return 'http://' + raw + '/#mp';
+  const normalized = mpNormalizeServer(typed);
+  if(!normalized) return null;
+  if(normalized.startsWith('wss://')){
+    return normalized.replace(/^wss:/, 'https:').replace(/\/mp$/, '') + '/#mp';
+  }
+  if(normalized.startsWith('ws://')){
+    return normalized.replace(/^ws:/, 'http:').replace(/\/mp$/, '') + '/#mp';
+  }
+  return null;
 }
 function mpUnreachableText(tried, blocked){
+  tried = tried || []; blocked = blocked || [];
   const origin = (location.host ? location.origin : 'file:// (local file)');
-  const list = tried && tried.length ? tried.join(', ') : 'no WebSocket address';
+  const list = tried.length ? tried.join(', ') : 'no WebSocket address';
   let txt = `Multiplayer server unreachable. The page tried ${list} (page origin: ${origin}). Make sure \`node server.js\` is running on the host device, then open the http://192.168.x.x:${MP_DEFAULT_PORT} address it prints.`;
   if(location.protocol === 'https:'){
-    const attempted = []
-      .concat(tried || [], blocked || [])
-      .filter(Boolean);
+    const attempted = tried.concat(blocked).filter(Boolean);
     const siteHost = location.hostname || 'your web host';
-    txt = `This HTTPS page cannot open insecure LAN WebSocket connections. The address \`${siteHost}:${MP_DEFAULT_PORT}\` is your website host, not your computer's LAN address. ` +
-      `On the computer running multiplayer, restart it with \`node server.js\`; copy the address it prints after \`On this Wi-Fi:\`, for example \`http://192.168.1.20:${MP_DEFAULT_PORT}\`. ` +
-      `Clear “LAN server address”, type ONLY that printed LAN address, then tap “Open LAN game page” — or open it directly. Do not type \`${siteHost}\`, and do not use \`http://127.0.0.1\`.`;
-    if(attempted.length) txt += ` Attempted: ${attempted.join(', ')}.`;
-    txt += ` (Browser mixed-content rule; a static HTTPS host cannot run LAN rooms by itself.)`;
+    const normalizedTyped = mpNormalizeServer(mpTypedServer());
+    const explicitSecure = normalizedTyped && normalizedTyped.startsWith('wss://') ? normalizedTyped : '';
+    if(explicitSecure){
+      const secureAttempts = tried.filter(u=>u.startsWith('wss://'));
+      const secureList = secureAttempts.length ? secureAttempts.join(', ') : explicitSecure;
+      txt = `Could not reach secure multiplayer relay. This page tried ${secureList} (page origin: ${origin}). ` +
+        `Check that \`node server.js\` and \`cloudflared\` are still running, cloudflared points to your local server, your laptop is online, and the copied address was changed from \`https://\` to \`wss://\`. ` +
+        `Enter \`wss://…\`, not \`http://\`, \`ws://\`, or \`${siteHost}\`. Restart \`node server.js\` + \`cloudflared\`, then copy the newly printed address.`;
+      if(attempted.length) txt += ` Attempted: ${attempted.join(', ')}.`;
+    } else {
+      const insecureBlocked = blocked.some(u=>u.startsWith('ws://'));
+      txt = `This HTTPS page cannot open insecure LAN WebSocket connections${insecureBlocked ? ' (`ws://` is blocked; use `wss://`, not `ws://`)' : ''}. The address \`${siteHost}:${MP_DEFAULT_PORT}\` is your website host, not your computer's LAN address. ` +
+        `For same-Wi-Fi play, run \`node server.js\`, copy the printed \`http://192.168.x.x:${MP_DEFAULT_PORT}\` address into “Multiplayer server address”, then tap “Open multiplayer page” — or open it directly. ` +
+        `For internet-wide play, keep \`node server.js\` running, start \`cloudflared tunnel --url http://127.0.0.1:${MP_DEFAULT_PORT}\`, convert cloudflared’s printed \`https://…\` address to \`wss://…\`, and enter that address. ` +
+        `Clear stale addresses; do not type \`${siteHost}\`, \`ws://<website-domain>\`, \`http://127.0.0.1\`, or your GitHub Pages URL.`;
+      if(attempted.length) txt += ` Attempted: ${attempted.join(', ')}.`;
+      txt += ` (Browser mixed-content rule; a static HTTPS host cannot run LAN rooms by itself.)`;
+    }
   }
   return txt;
 }
@@ -1342,8 +1359,8 @@ function refreshMpEnvironment(){
   mpLanBtn.classList.toggle('hidden', !(mpIsHttps() && lan));
   mpLanBtn.onclick = ()=>{ if(lan) location.href = lan; };
   $('mpEnvNote').textContent = mpIsHttps()
-    ? 'This page is served over HTTPS. Browsers block ws:// LAN connections from HTTPS pages, so multiplayer opens on the LAN server page instead (http://…:8787). Enter the server address below.'
-    : '';
+    ? 'HTTPS blocks ws://. For same Wi-Fi enter printed http:// LAN address; for anywhere enter public wss:// relay. “Open multiplayer page” uses your address.'
+    : 'Blank auto-detects local servers. Enter a printed LAN address or public wss:// relay for internet-wide play.';
 }
 $('mpServerInput').value = store.get('astrillion_mp_server') || '';
 $('mpServerInput').addEventListener('change', function(){
@@ -1497,7 +1514,7 @@ function mpHandleMessage(m){
     case 'hosted':
       clearTimeout(mpJoinTimer); mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
       $('mpRoomCode').textContent = m.code;
-      $('mpLobbyUrl').textContent = 'Other players on this Wi-Fi: open ' + mpHttpOrigin() + ' then tap Multiplayer → Join Room';
+      $('mpLobbyUrl').textContent = 'Other players: open ' + mpHttpOrigin() + ' then tap Multiplayer → Join Room';
       $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
       mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
       break;
