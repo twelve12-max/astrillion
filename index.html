@@ -1254,6 +1254,10 @@ document.addEventListener('keydown', e=>{
    (host/join/start/status/finish/again/leave messages) is unchanged. */
 const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpRound','mpResults'];
 const MP_PEER_PREFIX = 'astrillion-mp-';
+const MP_PEER_OPTIONS = { debug: 1, config: { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+] } };
 let mpPeer = null, mpId = null, mpIsHost = false, mpCode = null, mpPlayers = [];
 let mpJoinerConn = null;   // joiner: single DataConnection to the host
 let mpHostRoom = null;     // host: authoritative room state (mirrors server.js)
@@ -1438,7 +1442,7 @@ function startHosting(attempt){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(MP_PEER_PREFIX + code); }
+  try { peer = new Peer(MP_PEER_PREFIX + code, MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpMenuError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
@@ -1464,7 +1468,8 @@ function startHosting(attempt){
     mpTeardownPeer();
   });
 }
-function startJoining(code){
+function startJoining(code, attempt){
+  attempt = attempt || 0;
   mpTeardownPeer();
   let settled = false;
   const giveUp = setTimeout(()=>{
@@ -1473,7 +1478,7 @@ function startJoining(code){
     mpTeardownPeer();
   }, 10000);
   let peer;
-  try { peer = new Peer(); }
+  try { peer = new Peer(MP_PEER_OPTIONS); }
   catch (e) { clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'This browser does not support multiplayer (WebRTC unavailable).'); return; }
   mpPeer = peer;
   peer.on('open', id=>{
@@ -1497,16 +1502,23 @@ function startJoining(code){
     conn.on('data', msg=>{ try{ mpHandleMessage(msg); }catch(e){} });
     conn.on('close', ()=>{
       if(mpLeaving) return;
-      if(!settled){ settled = true; clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'Room ' + code + ' was not found. Check the 6-digit code and that the host is still in the lobby.'); mpTeardownPeer(); return; }
+      if(!settled){
+        if(attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+        settled = true; clearTimeout(giveUp); resetMpBusyButtons(); mpError('mpJoinError', 'Room ' + code + ' could not be reached after several attempts. Check the code and that the host is still in the lobby.'); mpTeardownPeer(); return;
+      }
       leaveRoom('Connection to the room was lost. Returned to the main menu.');
     });
     conn.on('error', ()=>{
-      if(settled) return; settled = true; clearTimeout(giveUp); resetMpBusyButtons();
+      if(settled) return;
+      if(attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+      settled = true; clearTimeout(giveUp); resetMpBusyButtons();
       mpError('mpJoinError', 'Could not connect to that room.'); mpTeardownPeer();
     });
   });
   peer.on('error', err=>{
-    if(settled) return; settled = true; clearTimeout(giveUp); resetMpBusyButtons();
+    if(settled) return;
+    if(err && err.type === 'peer-unavailable' && attempt < 2){ settled = true; clearTimeout(giveUp); mpTeardownPeer(); setTimeout(()=>startJoining(code, attempt + 1), 450); return; }
+    settled = true; clearTimeout(giveUp); resetMpBusyButtons();
     mpError('mpJoinError', (err && err.type === 'peer-unavailable')
       ? 'Room ' + code + ' was not found. Check the 6-digit code and that the host is still in the lobby.'
       : 'Could not reach the matchmaking relay. Check your internet connection and try again.');
