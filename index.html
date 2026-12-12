@@ -479,6 +479,45 @@
     .callsign-chip{ display:none; }
     .home-clockwrap{ display:none; }
   }
+
+  /* ---------- LAN multiplayer screens ---------- */
+  .mp-screen{ position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:rgba(3,6,12,.8); backdrop-filter:blur(7px); transition:opacity .3s ease; }
+  .mp-card{ width:min(540px,94vw); max-height:92vh; overflow-y:auto; background:rgba(10,14,28,.97); border:1px solid var(--line);
+    padding:30px 30px 26px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .mp-card .kicker{ font-size:.66rem; font-weight:600; letter-spacing:.32em; text-transform:uppercase; color:var(--acc); }
+  .mp-card h2{ margin:10px 0 8px; font-weight:200; font-size:clamp(1.7rem,5vw,2.3rem); letter-spacing:.14em; text-transform:uppercase; }
+  .mp-card p{ margin:0 0 18px; font-size:.92rem; line-height:1.55; font-weight:300; color:var(--cream-dim); }
+  .mp-actions{ display:flex; flex-direction:column; gap:12px; margin:18px 0 6px; }
+  .mp-actions .cta,.mp-actions .ghost-btn{ width:100%; }
+  .mp-error{ display:none; margin:12px 0 0; padding:11px 13px; border:1px solid rgba(255,90,77,.55); color:#ffb3ab;
+    background:rgba(255,90,77,.08); font-size:.82rem; line-height:1.5; }
+  .mp-error.show{ display:block; }
+  .mp-code{ font-size:clamp(2.5rem,10vw,3.8rem); font-weight:200; letter-spacing:.34em; margin:6px 0 4px; font-variant-numeric:tabular-nums;
+    color:#fff; text-shadow:0 0 28px rgba(255,179,107,.35); }
+  .mp-url{ font-size:.78rem; letter-spacing:.06em; color:var(--amber-bright); margin:0 0 14px; word-break:break-all; }
+  .mp-input{ width:100%; padding:16px; text-align:center; font-size:1.7rem; font-weight:300; letter-spacing:.5em; text-indent:.5em;
+    font-variant-numeric:tabular-nums; color:#fff; background:rgba(3,6,12,.55); border:1px solid rgba(255,255,255,.3); outline:none; font-family:inherit; }
+  .mp-input:focus{ border-color:var(--acc); } .mp-input::placeholder{ color:var(--cream-dim); letter-spacing:.2em; font-size:1rem; }
+  .mp-list{ text-align:left; margin:16px 0; border-top:1px solid var(--line); }
+  .mp-row{ display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid rgba(255,255,255,.08); font-size:.92rem; }
+  .mp-row .who{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mp-row .tag{ font-size:.6rem; font-weight:700; letter-spacing:.2em; padding:4px 8px; border:1px solid var(--acc); color:var(--acc); }
+  .mp-row .tag.you{ border-color:var(--line); color:var(--cream-dim); }
+  .mp-row .stat{ font-variant-numeric:tabular-nums; color:var(--cream-dim); font-size:.8rem; white-space:nowrap; }
+  .mp-row .stat.done{ color:var(--good); }
+  .res-row{ display:grid; grid-template-columns:52px 1fr auto; gap:12px; align-items:center; text-align:left; padding:13px 10px;
+    border-bottom:1px solid rgba(255,255,255,.08); }
+  .res-row .rank{ font-weight:200; font-size:1.5rem; font-variant-numeric:tabular-nums; color:var(--cream-dim); }
+  .res-row.winner{ border:1px solid var(--acc); background:rgba(255,179,107,.09); margin:4px 0; }
+  .res-row.winner .rank{ color:var(--acc); }
+  .res-row .who{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .res-row .who small{ display:block; color:var(--cream-dim); font-size:.72rem; margin-top:2px; letter-spacing:.08em; }
+  .res-row .score{ font-variant-numeric:tabular-nums; font-size:1.1rem; white-space:nowrap; }
+  .res-row.me{ background:rgba(255,255,255,.05); }
+  #mpNotice{ position:fixed; top:22px; left:50%; transform:translateX(-50%); z-index:70; max-width:min(520px,92vw); text-align:center;
+    background:rgba(10,14,28,.97); border:1px solid var(--acc); color:#fff; padding:15px 22px; font-size:.9rem; line-height:1.5;
+    box-shadow:0 18px 50px rgba(0,0,0,.55); transition:opacity .3s ease; }
 </style>
 </head>
 <body>
@@ -564,7 +603,7 @@
         <button class="icon-btn" id="settingsBtn" data-tip="Settings" aria-label="Open settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button class="icon-btn mp" id="multiplayerBtn" data-tip="Coming Soon" aria-label="Multiplayer — coming soon" aria-disabled="true">
+        <button class="icon-btn" id="multiplayerBtn" data-tip="Multiplayer" aria-label="Multiplayer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9.5" r="2.7"/><path d="M17.2 14.7c2.5.3 4.3 2 4.3 4.8"/></svg>
         </button>
       </div>
@@ -601,7 +640,7 @@
         <div class="trow"><span><span class="sdot"></span>Guidance</span><b>NOMINAL</b></div>
         <div class="trow"><span><span class="sdot"></span>Comms</span><b>NOMINAL</b></div>
         <div class="trow"><span><span class="sdot amber"></span>Telemetry</span><b>LIVE</b></div>
-        <div class="trow"><span>Multiplayer</span><b>HOLD</b></div>
+        <div class="trow"><span>Multiplayer</span><b>LAN READY</b></div>
       </aside>
     </main>
 
@@ -644,6 +683,80 @@
     </div>
   </div>
 </div>
+
+<!-- LAN multiplayer: menu / join / lobby / waiting / results -->
+<div id="mpMenu" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Multiplayer menu">
+  <div class="mp-card">
+    <div class="kicker">Local Area Network</div>
+    <h2>Multiplayer</h2>
+    <p>Same Wi-Fi only. The host device runs the room (`node server.js`) and announces it every second; other players open the host address shown in the lobby, then join with the 6-digit code.</p>
+    <div class="mp-actions">
+      <button class="cta" id="hostRoomBtn">Host Room</button>
+      <button class="cta" id="joinMenuBtn" style="background:transparent;color:#fff;">Join Room</button>
+      <button class="ghost-btn" id="mpMenuBack">Back</button>
+    </div>
+    <div class="mp-error" id="mpMenuError"></div>
+  </div>
+</div>
+
+<div id="mpJoin" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Join room">
+  <div class="mp-card">
+    <div class="kicker">Join Room</div>
+    <h2>Enter Code</h2>
+    <p>Listening for the host&rsquo;s broadcast on this Wi-Fi network&hellip;</p>
+    <input class="mp-input" id="mpCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6-DIGIT CODE" aria-label="6 digit room code">
+    <div class="mp-actions">
+      <button class="cta" id="mpJoinBtn">Join</button>
+      <button class="ghost-btn" id="mpJoinBack">Back</button>
+    </div>
+    <div class="mp-error" id="mpJoinError"></div>
+  </div>
+</div>
+
+<div id="mpLobby" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Waiting room">
+  <div class="mp-card">
+    <div class="kicker" id="mpLobbyKicker">Waiting Room</div>
+    <div class="mp-code" id="mpRoomCode">------</div>
+    <p class="mp-url" id="mpLobbyUrl"></p>
+    <div class="mp-actions" style="margin-top:4px;">
+      <button class="ghost-btn" id="mpCopyBtn">Copy Code</button>
+    </div>
+    <div class="mp-list" id="mpPlayerList"></div>
+    <p id="mpLobbyHint" style="margin-bottom:4px;"></p>
+    <div class="mp-actions">
+      <button class="cta" id="mpStartBtn" disabled>Start Game</button>
+      <button class="ghost-btn" id="mpLeaveBtn">Leave Room</button>
+    </div>
+    <div class="mp-error" id="mpLobbyError"></div>
+  </div>
+</div>
+
+<div id="mpWaiting" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Waiting for other players">
+  <div class="mp-card">
+    <div class="kicker">Run Complete</div>
+    <h2>Waiting</h2>
+    <p>Waiting for other players to finish&hellip;</p>
+    <div class="mp-list" id="mpWaitList"></div>
+    <div class="mp-actions">
+      <button class="ghost-btn" id="mpWaitLeave">Leave Room</button>
+    </div>
+  </div>
+</div>
+
+<div id="mpResults" class="mp-screen hidden" role="dialog" aria-modal="true" aria-label="Multiplayer results">
+  <div class="mp-card">
+    <div class="kicker">Final Standings</div>
+    <h2>Leaderboard</h2>
+    <div id="mpResultsList"></div>
+    <div class="mp-actions">
+      <button class="cta" id="mpAgainBtn">Play Again</button>
+      <button class="ghost-btn" id="mpLeaveResultsBtn">Leave Room</button>
+    </div>
+    <p id="mpAgainHint" style="margin:10px 0 0;"></p>
+  </div>
+</div>
+
+<div id="mpNotice" class="hidden" role="status"></div>
 
 <div id="intro" class="overlay hidden">
   <div class="hero">
@@ -788,9 +901,11 @@ function startClock(){ tZero=Date.now(); clearInterval(clockId); $('clock').clas
 // ---- State -------------------------------------------------------------
 let allPrompts = [], gameQuestions = [], qIndex = 0, score = 0, feet = 0;
 let timeLeft = 0, timerId = null, answered = false;
+let mpActive = false, mpFinished = false;
 const $ = id => document.getElementById(id);
 
-function shuffle(arr){ for (let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+function rngFromSeed(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, seed){ const rand = seed === undefined ? Math.random : rngFromSeed(seed); for (let i=arr.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
 
 function tween(el, from, to, dur=600){
   const start = performance.now();
@@ -857,8 +972,8 @@ function resetOutros(){
   $('crashRocket').classList.remove('falling');
 }
 
-function startGame(){
-  gameQuestions = shuffle([...allPrompts]).slice(0, QUESTIONS_PER_GAME);
+function startGame(seed){
+  gameQuestions = shuffle([...allPrompts], seed).slice(0, QUESTIONS_PER_GAME);
   qIndex = 0; score = 0; feet = 0; lifted = false; $('rocketWrap').classList.remove('lit','boost','tracking'); $('site').classList.remove('go');
   $('intro').classList.add('hidden');
   hideAllOutros();
@@ -948,6 +1063,7 @@ function submitAnswer(){
 
 function endGame(){
   clearInterval(timerId);
+  if (mpActive && !mpFinished){ mpHandleFinish(); return; }
   $('questionBar').classList.add('hidden');
   $('answerBar').classList.add('hidden');
   $('feetCorner').classList.add('hidden'); $('comms').classList.add('hidden'); clearInterval(clockId); $('clock').classList.add('hidden');
@@ -1047,11 +1163,229 @@ $('resetOperatorBtn').addEventListener('click', ()=>{ store.del('astrillion_call
 document.querySelectorAll('.home-modal').forEach(m=>m.addEventListener('click', e=>{ if(e.target === m) m.classList.add('hidden'); }));
 document.addEventListener('keydown', e=>{
   if(e.key === 'Escape') document.querySelectorAll('.home-modal').forEach(m=>m.classList.add('hidden'));
-  if(e.key === 'Enter' && !homeDone && !launchBtn.disabled && homeScreen.style.display !== 'none' && document.querySelector('.home-modal:not(.hidden)') === null) launchFromHome();
+  if(e.key === 'Enter' && !homeDone && !launchBtn.disabled && homeScreen.style.display !== 'none' && document.querySelector('.home-modal:not(.hidden)') === null && document.querySelector('.mp-screen:not(.hidden)') === null) launchFromHome();
 });
-$('multiplayerBtn').addEventListener('click', function(){
-  this.classList.add('show-tip'); setTimeout(()=>this.classList.remove('show-tip'), 1800);
+/* ---- LAN multiplayer client (server.js relays; single-player untouched) ---- */
+const MP_SCREENS = ['mpMenu','mpJoin','mpLobby','mpWaiting','mpResults'];
+let mpWs = null, mpId = null, mpIsHost = false, mpCode = null, mpPlayers = [];
+let mpLeaving = false, mpStartedAt = 0, mpProgressId = null, mpJoinTimer = null, mpNoticeTimer = null;
+const mpStatuses = new Map();
+function showMp(id){ MP_SCREENS.forEach(s=>$(s).classList.toggle('hidden', s !== id)); }
+function mpError(el, msg){ const e = $(el); if(!e) return; e.textContent = msg || ''; e.classList.toggle('show', !!msg); }
+function mpNotice(msg){
+  const n = $('mpNotice'); n.textContent = msg; n.classList.remove('hidden');
+  clearTimeout(mpNoticeTimer); mpNoticeTimer = setTimeout(()=>n.classList.add('hidden'), 4200);
+}
+function mpSend(obj){ if(mpWs && mpWs.readyState === 1) mpWs.send(JSON.stringify(obj)); }
+function mpName(){ return $('opName').textContent || 'Commander'; }
+function mpResetRoomState(){
+  mpActive = false; mpFinished = false; mpId = null; mpIsHost = false; mpCode = null; mpPlayers = [];
+  mpStatuses.clear(); clearInterval(mpProgressId); mpProgressId = null; clearTimeout(mpJoinTimer);
+}
+function returnToHome(){
+  ['questionBar','answerBar','feetCorner','scoreCorner','comms'].forEach(id=>$(id).classList.add('hidden'));
+  clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
+  $('rocketWrap').classList.remove('hidden'); hideAllOutros();
+  $('intro').classList.add('hidden'); showMp(null);
+  homeScreen.classList.remove('reduced-exit'); homeScreen.style.opacity = ''; homeScreen.style.display = '';
+  homeDone = false; launching = false; launchBtn.textContent = 'Launch';
+  launchBtn.disabled = !allPrompts.length;
+  $('mpAgainHint').textContent = '';
+}
+function leaveRoom(notice){
+  mpLeaving = true;
+  if(mpWs && mpWs.readyState === 1){ try{ mpWs.send(JSON.stringify({ t:'leave' })); }catch(e){} }
+  if(mpWs){ try{ mpWs.close(); }catch(e){} mpWs = null; }
+  mpResetRoomState(); returnToHome(); mpLeaving = false;
+  if(notice) mpNotice(notice);
+}
+function ensureMpWs(onOpen){
+  if(!location.host){ onOpen(new Error('file')); return; }
+  if(mpWs && mpWs.readyState === 1){ onOpen(null); return; }
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}/mp`);
+  mpWs = ws;
+  ws.onopen = ()=>onOpen(null);
+  ws.onerror = ()=>{ if(mpWs === ws && !mpLeaving && !mpCode) onOpen(new Error('connect')); };
+  ws.onmessage = ev=>{ try{ mpHandleMessage(JSON.parse(ev.data)); }catch(e){} };
+  ws.onclose = ()=>{
+    if(mpWs === ws) mpWs = null;
+    if(mpLeaving || !mpCode) return;
+    leaveRoom('Connection to the room was lost. Returned to the main menu.');
+  };
+}
+function openMpMenu(){ mpError('mpMenuError'); mpError('mpJoinError'); showMp('mpMenu'); }
+$('multiplayerBtn').addEventListener('click', openMpMenu);
+$('mpMenuBack').addEventListener('click', ()=>showMp(null));
+$('joinMenuBtn').addEventListener('click', ()=>{ mpError('mpJoinError'); $('mpCodeInput').value = ''; showMp('mpJoin'); setTimeout(()=>$('mpCodeInput').focus(), 60); });
+$('mpJoinBack').addEventListener('click', openMpMenu);
+$('mpCodeInput').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,6); mpError('mpJoinError'); });
+$('mpCodeInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('mpJoinBtn').click(); });
+
+function genRoomCode(){ let c = ''; const a = new Uint32Array(6); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_,i)=>a[i]=Math.floor(Math.random()*1e9))); a.forEach(n=>c += (n % 10)); return c; }
+$('hostRoomBtn').addEventListener('click', ()=>{
+  mpError('mpMenuError'); mpLeaving = false;
+  $('hostRoomBtn').disabled = true; $('hostRoomBtn').textContent = 'Starting server…';
+  ensureMpWs(err=>{
+    $('hostRoomBtn').disabled = false; $('hostRoomBtn').textContent = 'Host Room';
+    if(err){ mpError('mpMenuError', 'Multiplayer server unreachable. On the host device run `node server.js`, then open the http:// address it prints on every phone/computer on this Wi-Fi. (A plain file:// or python http.server page cannot host LAN rooms.)'); return; }
+    mpCode = genRoomCode(); mpSend({ t:'host', code:mpCode, name:mpName() });
+    clearTimeout(mpJoinTimer);
+    mpJoinTimer = setTimeout(()=>{ if(mpCode && !mpId){ mpError('mpMenuError', 'Multiplayer server unreachable. On the host device run `node server.js`, then open the http:// address it prints on every phone/computer on this Wi-Fi.'); leaveRoom(); } }, 5000);
+  });
 });
+$('mpJoinBtn').addEventListener('click', ()=>{
+  const code = $('mpCodeInput').value.trim();
+  mpError('mpJoinError');
+  if(code.length !== 6){ mpError('mpJoinError', 'Enter the 6-digit room code.'); return; }
+  mpLeaving = false;
+  $('mpJoinBtn').disabled = true; $('mpJoinBtn').textContent = 'Searching this Wi-Fi…';
+  const done = ()=>{ $('mpJoinBtn').disabled = false; $('mpJoinBtn').textContent = 'Join'; };
+  ensureMpWs(err=>{
+    if(err){ done(); mpError('mpJoinError', 'Room not found on this Wi-Fi network'); return; }
+    mpCode = code; mpSend({ t:'join', code, name:mpName() }); done();
+    clearTimeout(mpJoinTimer);
+    mpJoinTimer = setTimeout(()=>{ if(mpCode && !mpId){ mpError('mpJoinError', 'Room not found on this Wi-Fi network'); mpResetRoomState(); if(mpWs){ try{ mpWs.close(); }catch(e){} mpWs = null; } } }, 5000);
+  });
+});
+$('mpCopyBtn').addEventListener('click', function(){
+  const code = mpCode || '';
+  const done = ()=>{ const b = this; b.textContent = 'Copied ✓'; setTimeout(()=>b.textContent = 'Copy Code', 1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
+  else { const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); }
+});
+$('mpStartBtn').addEventListener('click', ()=>{
+  if(!mpIsHost || mpPlayers.length < 2) return;
+  const seed = Math.floor(Math.random() * 2147483647);
+  mpSend({ t:'start', seed });
+});
+$('mpLeaveBtn').addEventListener('click', ()=>leaveRoom());
+$('mpWaitLeave').addEventListener('click', ()=>leaveRoom());
+$('mpLeaveResultsBtn').addEventListener('click', ()=>leaveRoom());
+$('mpAgainBtn').addEventListener('click', ()=>{
+  if(mpIsHost){ mpSend({ t:'again' }); }
+  else { mpSend({ t:'again-request' }); $('mpAgainHint').textContent = 'Play again requested — waiting for the host to restart the room…'; }
+});
+window.addEventListener('beforeunload', ()=>{ if(mpWs && mpWs.readyState === 1){ try{ mpWs.send(JSON.stringify({ t:'leave' })); }catch(e){} } });
+
+function renderMpPlayers(){
+  const list = $('mpPlayerList'); list.innerHTML = '';
+  mpPlayers.forEach(p=>{
+    const row = document.createElement('div'); row.className = 'mp-row';
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = p.name;
+    row.appendChild(who);
+    if(p.host){ const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'HOST'; row.appendChild(t); }
+    if(p.id === mpId){ const t = document.createElement('span'); t.className = 'tag you'; t.textContent = 'YOU'; row.appendChild(t); }
+    list.appendChild(row);
+  });
+  $('mpStartBtn').disabled = !(mpIsHost && mpPlayers.length >= 2);
+  $('mpStartBtn').style.display = mpIsHost ? '' : 'none';
+  $('mpLobbyHint').textContent = mpIsHost
+    ? (mpPlayers.length >= 2 ? 'Ready. Start sends everyone the same questions (shared seed) at the same time.' : 'Waiting for at least one more player to join with the code…')
+    : 'Waiting for host to start…';
+}
+function renderMpWait(){
+  const list = $('mpWaitList'); list.innerHTML = '';
+  mpPlayers.forEach(p=>{
+    const st = mpStatuses.get(p.id);
+    const row = document.createElement('div'); row.className = 'mp-row';
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = p.name + (p.id === mpId ? ' (you)' : '');
+    const stat = document.createElement('span');
+    stat.className = 'stat' + (st && st.finished ? ' done' : '');
+    stat.textContent = st && st.finished ? `Finished · ${st.score} pts`
+      : st ? `Q${Math.min((st.qIndex || 0) + 1, QUESTIONS_PER_GAME)} · ${st.feet || 0} ft · ${st.score || 0} pts`
+      : 'Racing…';
+    row.append(who, stat); list.appendChild(row);
+  });
+}
+function renderMpResults(results){
+  const list = $('mpResultsList'); list.innerHTML = '';
+  results.forEach(r=>{
+    const row = document.createElement('div');
+    row.className = 'res-row' + (r.rank === 1 ? ' winner' : '') + (r.id === mpId ? ' me' : '');
+    const rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = r.rank;
+    const who = document.createElement('span'); who.className = 'who';
+    who.textContent = r.name + (r.id === mpId ? ' (you)' : '') + (r.host ? ' · HOST' : '');
+    const sub = document.createElement('small');
+    sub.textContent = `${r.feet} ft · ${r.timeMs ? (r.timeMs/1000).toFixed(1) + ' s' : '—'}${r.finished ? '' : ' · DNF'}`;
+    who.appendChild(sub);
+    const sc = document.createElement('span'); sc.className = 'score'; sc.textContent = r.score + ' pts';
+    row.append(rank, who, sc); list.appendChild(row);
+  });
+}
+function mpHandleFinish(){
+  mpFinished = true; clearInterval(mpProgressId); mpProgressId = null;
+  $('questionBar').classList.add('hidden'); $('answerBar').classList.add('hidden');
+  $('feetCorner').classList.add('hidden'); $('scoreCorner').classList.add('hidden'); $('comms').classList.add('hidden');
+  clearInterval(clockId); $('clock').classList.add('hidden'); $('feedback').classList.remove('show');
+  $('rocketWrap').classList.add('hidden');
+  mpStatuses.set(mpId, { finished:true, score, feet, qIndex });
+  mpSend({ t:'finish', score, feet, timeMs: Date.now() - mpStartedAt });
+  showMp('mpWaiting'); renderMpWait();
+}
+function mpStartMatch(seed, players){
+  if(Array.isArray(players)) mpPlayers = players;
+  mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now();
+  showMp(null); homeScreen.style.display = 'none'; $('intro').classList.add('hidden');
+  startGame(seed);
+  clearInterval(mpProgressId);
+  mpProgressId = setInterval(()=>{ if(mpActive && !mpFinished) mpSend({ t:'status', feet, score, qIndex }); }, 1000);
+}
+function mpHandleMessage(m){
+  switch(m.t){
+    case 'hosted':
+      clearTimeout(mpJoinTimer); mpId = m.id; mpIsHost = true; mpCode = m.code; mpPlayers = m.players || [];
+      $('mpRoomCode').textContent = m.code;
+      $('mpLobbyUrl').textContent = 'Other players on this Wi-Fi: open ' + location.origin + ' then tap Multiplayer → Join Room';
+      $('mpLobbyKicker').textContent = 'Waiting Room · You are hosting';
+      mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
+      break;
+    case 'joined':
+      clearTimeout(mpJoinTimer); mpId = m.id; mpIsHost = false; mpCode = m.code; mpPlayers = m.players || [];
+      $('mpRoomCode').textContent = m.code;
+      $('mpLobbyUrl').textContent = 'Connected to host · ' + m.players.length + ' player(s) in room';
+      $('mpLobbyKicker').textContent = 'Waiting Room';
+      mpError('mpLobbyError'); showMp('mpLobby'); renderMpPlayers();
+      break;
+    case 'lobby':
+      mpPlayers = m.players || []; renderMpPlayers();
+      break;
+    case 'start':
+      mpHandleMessage._s = true; mpStartMatch(m.seed, m.players);
+      break;
+    case 'progress':
+      mpStatuses.set(m.id, m); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
+      break;
+    case 'finished':
+      mpStatuses.set(m.id, { ...(mpStatuses.get(m.id) || {}), ...m, finished: true }); mpPlayers = m.players || mpPlayers;
+      if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();
+      break;
+    case 'player-left':
+      mpPlayers = (m.players || []).filter(p=>p.id !== m.id); mpStatuses.delete(m.id);
+      if(!$('mpWaiting').classList.contains('hidden')) renderMpWait(); else renderMpPlayers();
+      break;
+    case 'results':
+      clearInterval(mpProgressId); mpProgressId = null;
+      renderMpResults(m.results || []); showMp('mpResults');
+      break;
+    case 'lobby-reset':
+      mpFinished = false; mpStatuses.clear(); mpPlayers = m.players || mpPlayers;
+      $('mpAgainHint').textContent = ''; showMp('mpLobby'); renderMpPlayers();
+      break;
+    case 'again-request':
+      if(mpIsHost) mpNotice('A player wants to play again — press Play Again when ready.');
+      break;
+    case 'host-left':
+      leaveRoom('The host has closed the room.');
+      break;
+    case 'error':
+      clearTimeout(mpJoinTimer);
+      if(!mpId && !mpIsHost){ mpError('mpJoinError', m.msg || 'Room not found on this Wi-Fi network'); mpError('mpMenuError', m.msg || ''); }
+      else mpError('mpLobbyError', m.msg || '');
+      mpResetRoomState();
+      break;
+  }
+}
 
 function swapToGame(){
   homeScreen.style.display = 'none';
