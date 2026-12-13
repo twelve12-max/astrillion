@@ -821,21 +821,192 @@
     #feedback{bottom:70px;max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:.61rem;}
     .overlay{padding:0 20px 10vh;}
   }
+
+  /* BEACON-1 / AURORA EXPEDITION visual system */
+  :root{
+    --cream:#effaff;--cream-dim:rgba(210,231,242,.62);--ink:#030914;--ink-soft:#0c1830;
+    --plate:#0d1930;--line:rgba(145,205,229,.2);--amber:#52d9ef;--amber-bright:#a6f3ff;
+    --acc:#59e5ef;--red:#ffd76a;--hazard:#ffd76a;--good:#a5ffd2;
+    --ui-border:rgba(131,203,227,.18);--ui-border-strong:rgba(145,220,238,.34);
+    --ui-surface:rgba(7,18,37,.86);--ui-surface-raised:rgba(12,29,53,.96);
+    --ui-shadow:0 28px 90px rgba(0,0,0,.6);
+  }
+  body{background:#030914;color:#effaff;}
+  #homeScreen{background:#030914;}
+  #homeMonitor{background:
+    radial-gradient(ellipse 44% 65% at 72% 48%,rgba(39,143,183,.2),transparent 72%),
+    radial-gradient(ellipse 54% 44% at 84% 100%,rgba(47,199,161,.1),transparent 75%),
+    radial-gradient(1px 1px at 17% 22%,rgba(220,249,255,.75) 0 1px,transparent 1.5px),
+    radial-gradient(1px 1px at 63% 14%,rgba(220,249,255,.65) 0 1px,transparent 1.5px),
+    radial-gradient(1px 1px at 92% 35%,rgba(220,249,255,.8) 0 1px,transparent 1.5px),
+    linear-gradient(rgba(87,182,216,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(87,182,216,.045) 1px,transparent 1px),
+    linear-gradient(145deg,#050b18,#071225 55%,#030914);
+    background-size:auto,auto,190px 170px,230px 210px,280px 240px,48px 48px,48px 48px,auto;}
+  #homeMonitor:after{background:linear-gradient(90deg,rgba(1,5,13,.42),transparent 48%,rgba(2,11,24,.16));}
+  .home-center .radar{border-color:rgba(93,224,242,.42);box-shadow:inset 0 0 70px rgba(53,183,221,.1),0 0 65px rgba(43,178,219,.13);
+    background:linear-gradient(rgba(94,221,241,.17),rgba(94,221,241,.17)) 50% 0/1px 100% no-repeat,
+    linear-gradient(rgba(94,221,241,.17),rgba(94,221,241,.17)) 0 50%/100% 1px no-repeat,
+    repeating-radial-gradient(circle,transparent 0 44px,rgba(94,221,241,.17) 44px 45px);}
+  .home-center .radar .sweep{background:conic-gradient(from 10deg,rgba(79,235,222,.34),transparent 72deg);}
+  .home-center .radar .blip{background:#b7ffdc;box-shadow:0 0 13px 4px rgba(109,255,206,.72);}
+  .home-center:before{color:rgba(188,226,239,.58);}
+  .home-center .kicker,.plan-row .n,.mp-card .kicker{color:#70f0e0;}
+  .home-center h1{color:#f2fbff;text-shadow:0 0 48px rgba(98,211,235,.14);}
+  .home-center .launch-btn{background:#dffaff;border-color:#dffaff;color:#07121c;}
+  .home-center .launch-btn:hover:not(:disabled){background:#6fe9df;border-color:#6fe9df;color:#06131b;}
+  .home-center .meta{border-color:rgba(130,210,233,.22);}
+  .home-center .meta>div{border-color:rgba(130,210,233,.19);}
+  .hpanel{border-color:rgba(112,202,228,.19);background:linear-gradient(150deg,rgba(12,31,54,.8),rgba(5,15,31,.7));}
+  .hpanel h3{color:#74d9e8;border-color:rgba(132,205,225,.2);}
+  .trow,.plan-row{border-color:rgba(132,205,225,.11);}
+  .sdot{background:#9dffd1;box-shadow:0 0 10px rgba(96,255,191,.48);}
+  .sdot.amber{background:#ffdf70;box-shadow:0 0 10px rgba(255,221,105,.52);}
+  .home-foot{border-color:rgba(132,205,225,.18);}
+  .callsign-btn,.icon-btn{border-color:rgba(132,205,225,.24);background:rgba(12,30,53,.7);}
+  .callsign-btn{color:#a6f3ff;}
+  .callsign-text b{color:#eaffff;}
+  .icon-btn:hover,.callsign-btn:hover{border-color:#73e8e6;background:rgba(53,190,199,.14);}
+  .cta{background:#dffaff;border-color:#dffaff;color:#06131b;}
+  .cta:hover:not(:disabled){background:#68e6df;border-color:#68e6df;color:#06131b;}
+  .ghost-btn{border-color:rgba(138,207,229,.27);color:#d7f0f7;}
+  .ghost-btn:hover{border-color:#65e5e6;color:#a6f3ff;background:rgba(65,197,207,.1);}
+  .mp-card,.modal-card{border-color:rgba(115,202,226,.26);background:linear-gradient(150deg,rgba(11,30,54,.98),rgba(4,13,28,.99));}
+  .mp-card .kicker{color:#69e7da;}
+  .mp-code{color:#e9fdff;text-shadow:0 0 34px rgba(66,212,224,.2);}
+  .mp-input,.modal-card input[type="text"],.mp-host-settings select{border-color:rgba(130,208,229,.27);background:#06111f;color:#eafaff;}
+  .mp-host-settings{border-color:rgba(120,204,227,.19);border-left-color:#60e8dc;background:rgba(3,13,27,.64);}
+  .mp-host-settings label{color:#72e9dd;}
+  .mp-host-settings select:focus{outline:2px solid rgba(89,229,239,.45);}
+  .mp-host-settings small{color:rgba(200,229,237,.55);}
+  .mp-row .tag{border-color:#73e8e6;color:#85f3e9;}
+  .res-row.winner{border-color:rgba(122,239,211,.5);background:rgba(55,182,161,.12);}
+  #mpNotice{border-color:rgba(108,231,220,.34);background:#0d2137;color:#e9ffff;}
+  .mp-error{color:#ffe796;border-color:rgba(255,221,116,.38);background:rgba(255,221,116,.08);}
+
+  /* Flight UI recedes into the black of space and lets the instrument colors lead. */
+  #world{background:linear-gradient(180deg,#020714 0%,#06152d 18%,#0a2b4c 38%,#126181 57%,#137f8a 69%,#326c78 79%,#9bb3a7 91%,#d6d8bd 100%);}
+  #earthLimb{background:radial-gradient(ellipse 16% 1.1% at 28% 1.6%,rgba(215,255,255,.74),transparent),
+    radial-gradient(ellipse 17% 1.3% at 62% 2.4%,rgba(189,247,255,.72),transparent),
+    radial-gradient(circle at 50% 8%,#31b9dd 0,#11769e 16%,#0a365c 45%,#030b1d 76%);
+    box-shadow:0 -6px 44px 5px rgba(100,232,251,.78),0 -34px 125px 20px rgba(55,170,231,.38),inset 0 14px 40px rgba(186,250,255,.5);}
+  #ground{background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(216,255,255,.045) 118px 120px),linear-gradient(180deg,#536f78,#182f42 18%,#071321 100%);}
+  #ground:before{background:linear-gradient(90deg,transparent,rgba(159,255,245,.8),transparent);}
+  #plume{background:radial-gradient(ellipse 22% 55% at 24% 65%,rgba(100,239,255,.72),transparent 70%),radial-gradient(ellipse 26% 60% at 50% 60%,rgba(231,255,255,.95),transparent 70%),radial-gradient(ellipse 22% 55% at 76% 65%,rgba(100,239,255,.72),transparent 70%);}
+  #plume:before{background:radial-gradient(ellipse 18% 50% at 18% 70%,rgba(76,191,227,.62),transparent 70%),radial-gradient(ellipse 18% 50% at 82% 70%,rgba(76,191,227,.62),transparent 70%),radial-gradient(ellipse 26% 55% at 50% 55%,rgba(183,251,255,.82),transparent 70%);}
+  #blast{background:radial-gradient(ellipse at 50% 70%,rgba(202,255,255,.96),rgba(75,205,241,.55) 35%,transparent 70%);}
+  #sun{background:radial-gradient(circle,#fff 0,#fff2ae 16%,rgba(147,246,230,.37) 38%,transparent 68%);}
+  #hills2{background:linear-gradient(180deg,#658e92,#284d63);}
+  #hills{background:linear-gradient(180deg,#345d6a,#102b42);}
+  #ground{filter:hue-rotate(145deg) saturate(.72);}
+  #moonSky{background:radial-gradient(ellipse at 78% 36%,rgba(43,192,229,.2),transparent 32%),linear-gradient(180deg,#030b1c,#102f49)!important;}
+  #moonSurface{background:radial-gradient(ellipse at 30% 0%,#bbc9c6,#6f8d91 60%,#304d5e);}
+  #moonSurface:before,#moonSurface:after{background:#496976;}
+  #moonSky:after{background:radial-gradient(circle at 38% 34%,#e6ffff,#51b8d6 60%,#12496e);box-shadow:0 0 44px 8px rgba(91,215,236,.42);}
+  #orbitSky{background:radial-gradient(ellipse at 50% 100%,rgba(34,177,203,.17),transparent 52%),linear-gradient(180deg,#020611,#07172d)!important;}
+  #crashScene #crashSky{background:linear-gradient(180deg,#293b56 0%,#456a79 30%,#2a6475 57%,#123348 100%);}
+  #crashScene #ocean{background:linear-gradient(180deg,#2c92a4,#0a344e);}
+  #vignette{background:linear-gradient(180deg,rgba(2,7,16,.72),transparent 23%,transparent 60%,rgba(2,7,16,.84)),radial-gradient(ellipse,transparent 38%,rgba(2,7,16,.52));}
+  #rocketWrap svg{filter:drop-shadow(0 14px 24px rgba(0,0,0,.62));}
+  #rocketWrap.boost svg{filter:drop-shadow(0 0 30px rgba(92,232,244,.72));}
+  .flame-outer{background:radial-gradient(ellipse at 50% 0%,#fff 0%,#c9ffff 24%,#58e7f1 53%,rgba(43,151,255,.56) 72%,transparent 87%);}
+  .flame-outer:before{background:radial-gradient(ellipse at 50% 0%,#fff 0%,#edffff 35%,#85f5ef 72%,transparent 92%);}
+  .flame-outer:after{background:linear-gradient(180deg,rgba(113,249,246,.72),rgba(62,171,255,.25),transparent);}
+  .ember{background:#bafff2;box-shadow:0 0 12px rgba(87,232,234,.8);}
+  .shock{border-color:#a7f7ff;}
+  #brand,#liveTag,.tel,#comms,#questionBar,#feedback,#outroText{border-color:rgba(136,220,239,.25);background:rgba(3,12,27,.74);backdrop-filter:blur(12px);box-shadow:0 14px 42px rgba(0,5,18,.3);}
+  #brand{border-left:2px solid #65e8e4;}
+  #brand b{color:#effeff;}
+  #brand span{color:#96bacb;}
+  #liveTag{color:#d8faff;}
+  #liveTag i{background:#b0ffd1;box-shadow:0 0 12px rgba(112,255,198,.8);}
+  #clock{border-color:rgba(136,220,239,.24);}
+  .tel{border:1px solid rgba(136,220,239,.23);border-top:2px solid #61e8e1;}
+  .tel .num{color:#f3fdff;}
+  #comms{border:1px solid rgba(136,220,239,.2);border-left:2px solid #61e8e1;color:#bad5e1;}
+  #comms b{color:#77e8e1;}
+  #stage:before{color:#73e9e2;}
+  #questionBar{border:1px solid rgba(136,220,239,.25);border-top:2px solid #58e5e7;background:rgba(4,15,31,.84);}
+  #question{color:#f1fcff;}
+  .dot{border-color:rgba(205,245,248,.56);background:#10243a;}
+  .dot.done{background:#d3ffff;border-color:#d3ffff;}
+  .dot.current{background:#60e9df;border-color:#60e9df;box-shadow:0 0 0 4px rgba(96,233,223,.2),0 0 16px #60e9df;}
+  .tick{background:rgba(181,227,237,.18);}
+  .tick.on{background:#c5ffff;}
+  .tick.low{background:#ffdb73;}
+  #answerBar input{border:1px solid rgba(136,220,239,.28);background:rgba(3,12,27,.92);color:#effdff;}
+  #answerBar input:focus{border-color:#6debe5;box-shadow:0 0 0 3px rgba(75,218,223,.16),0 14px 36px rgba(0,0,0,.32);}
+  #answerBar button{background:#dfffff;border-color:#dfffff;color:#07131c;}
+  #answerBar button:not(:disabled):hover{background:#6ae9df;border-color:#6ae9df;color:#04131a;}
+  #answerBar .skip-question{border-color:rgba(136,220,239,.3);background:rgba(5,21,39,.96);color:#c5e9f0;}
+  #answerBar .skip-question:hover{border-color:#69e8df;background:rgba(44,172,177,.16);color:#fff;}
+  #answerBar .skip-question span{color:#72ece5;}
+  #feedback{border:1px solid rgba(136,220,239,.2);color:#d7f9fc;}
+  #feedback.good{color:#a7ffd5;}
+  #feedback.bad{color:#ffdf87;}
+  #feedback .tier{color:#fff;}
+  #mpRaceTrack{background:rgba(174,237,246,.45);box-shadow:0 0 14px rgba(95,224,235,.28);}
+  .race-marker.sun{background:radial-gradient(circle at 35% 30%,#fff,#bff9ff 48%,#55aeda);color:#75e7ee;}
+  .race-marker.earth{background:radial-gradient(circle at 32% 28%,#d9ffff 0 18%,#56d7de 20% 49%,#236581 51% 72%,#122e4d 74%);color:#72eff0;}
+  .race-marker.asteroid{background:linear-gradient(135deg,#e1e4d9,#768d92 55%,#344d5b);color:#c9f8f2;}
+  .race-marker.moon{background:radial-gradient(circle at 35% 30%,#fff,#bbd3d6 60%,#607d86);color:#e8ffff;}
+  .race-marker.star{background:#fff1a5;color:#fff1a5;}
+  #countdown{color:#edffff;text-shadow:0 0 36px rgba(83,230,239,.48);}
+  .overlay{background:linear-gradient(90deg,rgba(2,8,18,.89),rgba(2,8,18,.2) 76%);}
+  .hero{border-left-color:#61e8e1;background:linear-gradient(90deg,rgba(3,14,29,.78),transparent);}
+  .hero .kicker{color:#71ece1;}
+  .hero .rule{background:linear-gradient(90deg,#69e7e4,rgba(203,255,251,.55),transparent);}
+  .hero h1,.outro-text h1{color:#efffff;text-shadow:0 0 30px rgba(86,220,239,.2);}
+  .outro-text{border-color:rgba(130,219,238,.25);border-top-color:#64e9e2;background:rgba(4,16,34,.82);}
+  .outro-text p{color:#c0d9e1;}
+  .outro-text .readout .num{color:#eaffff;}
+  .outro-text .readout .lbl{color:#8fb5c5;}
+  .mp-card,.modal-card{border-color:rgba(115,208,232,.3);background:radial-gradient(ellipse at 100% 0%,rgba(43,145,178,.13),transparent 50%),linear-gradient(150deg,#0b203b,#061226);}
+  .mp-card .kicker{color:#72eee2;}
+  .mp-card h2{color:#f1fcff;}
+  .mp-card p{color:#b5cfdb;}
+  .mp-code{color:#e8ffff;text-shadow:0 0 32px rgba(89,229,239,.24);}
+  .mp-actions .cta{background:#dfffff;border-color:#dfffff;}
+  .mp-actions .cta:hover:not(:disabled){background:#6ae9df;border-color:#6ae9df;color:#04131a;}
+  .mp-actions .ghost-btn{border-color:rgba(133,207,228,.28);color:#c4e2eb;}
+  .mp-row,.res-row,.round-board .round-row{border-color:rgba(133,207,228,.14);}
+  .res-row.winner{border-color:rgba(136,255,211,.54);background:rgba(70,201,159,.12);}
+  #mpNotice{border-color:rgba(111,233,225,.38);background:#0b2540;color:#eaffff;}
+  .mp-error{border-color:rgba(255,219,116,.42);color:#ffe695;background:rgba(255,219,116,.08);}
+  .mp-host-settings{border-color:rgba(133,207,228,.2);border-left-color:#61e8e1;background:rgba(3,14,31,.74);}
+  .mp-host-settings label{color:#73e9e2;}
+  .mp-host-settings select{border-color:rgba(133,207,228,.3);background:#07172c;color:#eaffff;}
+  .mp-host-settings small{color:#9ebdca;}
+  .home-center .radar{width:min(38vw,480px);opacity:.55;}
+  #rocketWrap{filter:drop-shadow(0 0 20px rgba(76,209,230,.16));}
+  @media(max-width:700px){
+    #brand,#liveTag{top:10px;padding:7px 9px;}
+    #brand{left:10px;} #liveTag{right:10px;}
+    #comms{top:72px;left:10px;max-width:190px;padding:8px 10px;}
+    #questionBar{top:70px;width:calc(100vw - 20px);padding:13px;}
+    .tel.left{left:10px;bottom:90px;} .tel.right{right:10px;bottom:90px;}
+    #answerBar{bottom:12px;width:calc(100vw - 20px);gap:5px;}
+    #answerBar input{padding:12px 10px;font-size:.9rem;}
+    #answerBar button{padding:0 11px;font-size:.57rem;}
+    #answerBar .skip-question{padding:0 9px;font-size:.53rem;}
+    #feedback{bottom:68px;max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:.6rem;}
+    .home-center .radar{right:-20%;width:min(72vw,340px);}
+  }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#777b80"/><stop offset=".22" stop-color="#d9d7cf"/><stop offset=".5" stop-color="#fff4df"/><stop offset=".78" stop-color="#d5d0c5"/><stop offset="1" stop-color="#858486"/></linearGradient>
-  <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#222326"/><stop offset=".7" stop-color="#3d3935"/><stop offset="1" stop-color="#7b3729"/></linearGradient>
+  <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77828b"/><stop offset=".22" stop-color="#c9d7dc"/><stop offset=".5" stop-color="#f3fbfc"/><stop offset=".78" stop-color="#bdcdd1"/><stop offset="1" stop-color="#657780"/></linearGradient>
+  <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#202a32"/><stop offset=".7" stop-color="#35464e"/><stop offset="1" stop-color="#285b62"/></linearGradient>
   <g id="rkt">
     <path d="M13 135L6 150H12L15 140ZM31 135L38 150H32L29 140Z" fill="#2b3040" transform="translate(0 -8)"/>
     <rect x="11" y="89" width="22" height="46" fill="url(#hullG)"/>
-    <rect x="11" y="100" width="22" height="3" fill="#e95a36"/>
+    <rect x="11" y="100" width="22" height="3" fill="#6ce9e4"/>
     <text transform="translate(25 128) rotate(-90)" font-size="5.2" font-weight="600" letter-spacing="1.3" fill="#1b2130" font-family="Barlow,sans-serif">ASTRILLION</text>
     <rect x="10.5" y="80" width="23" height="9" fill="url(#darkG)"/>
     <rect x="11" y="50" width="22" height="30" fill="url(#hullG)"/>
-    <path d="M22 2C29 14 33 30 33 50H11C11 30 15 14 22 2Z" fill="url(#hullG)"/><rect x="11" y="49.5" width="22" height=".8" fill="#8d8173"/>
-    <circle cx="22" cy="65" r="6.5" fill="#383a3c" stroke="#ad9b84" stroke-width="1.6"/><circle cx="22" cy="65" r="4.2" fill="#548096"/><path d="M19 66.5l5-4" stroke="#d4e4e8" stroke-width="1" opacity=".8"/>
+    <path d="M22 2C29 14 33 30 33 50H11C11 30 15 14 22 2Z" fill="url(#hullG)"/><rect x="11" y="49.5" width="22" height=".8" fill="#9cb4bc"/>
+    <circle cx="22" cy="65" r="6.5" fill="#27343a" stroke="#94c6c5" stroke-width="1.6"/><circle cx="22" cy="65" r="4.2" fill="#367f8c"/><path d="M19 66.5l5-4" stroke="#e2ffff" stroke-width="1" opacity=".8"/>
     <rect x="5" y="84" width="6" height="3" rx=".6" fill="#2b3040"/><rect x="33" y="84" width="6" height="3" rx=".6" fill="#2b3040"/>
     <path d="M13 135H31L29 143H15Z" fill="#1a1d28"/><path d="M15 143L18 150H20ZM20.5 143L22 150L23.5 143ZM24 143L26 150H29Z" fill="#0f1119"/>
   </g></defs></svg>
@@ -1223,6 +1394,7 @@ function startClock(){ tZero=Date.now(); clearInterval(clockId); $('clock').clas
     $('clock').textContent='T+ '+[t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':'); },250); }
 // ---- State -------------------------------------------------------------
 let allPrompts = [], gameQuestions = [], qIndex = 0, score = 0, feet = 0;
+let lastSoloQuestionIds = null;
 let timeLeft = 0, timerId = null, answered = false;
 let mpActive = false, mpFinished = false;
 const $ = id => document.getElementById(id);
@@ -1297,7 +1469,19 @@ function resetOutros(){
 
 function startGame(seed){
   if(!mpActive) SECONDS_PER_QUESTION = 30;
-  gameQuestions = shuffle([...allPrompts], seed).slice(0, QUESTIONS_PER_GAME);
+  // Only multiplayer rounds use a shared deterministic seed. Solo runs always
+  // shuffle freshly, even when a click event is accidentally passed as input.
+  const sharedSeed = mpActive && typeof seed === 'number' && Number.isFinite(seed) ? seed : undefined;
+  let nextQuestions = shuffle([...allPrompts], sharedSeed).slice(0, QUESTIONS_PER_GAME);
+  if(!mpActive && lastSoloQuestionIds && allPrompts.length > QUESTIONS_PER_GAME){
+    const previous = new Set(lastSoloQuestionIds);
+    if(nextQuestions.length === lastSoloQuestionIds.length && nextQuestions.every(q=>previous.has(q.id))){
+      const nextPick = shuffle(allPrompts.filter(q=>!previous.has(q.id)))[0];
+      if(nextPick) nextQuestions[nextQuestions.length-1] = nextPick;
+    }
+    lastSoloQuestionIds = nextQuestions.map(q=>q.id);
+  }else if(!mpActive){ lastSoloQuestionIds = nextQuestions.map(q=>q.id); }
+  gameQuestions = nextQuestions;
   qIndex = 0; score = 0; feet = 0; lifted = false; $('rocketWrap').classList.remove('lit','boost','tracking'); $('site').classList.remove('go');
   $('intro').classList.add('hidden');
   hideAllOutros();
@@ -1462,10 +1646,10 @@ $('skipQuestionBtn').addEventListener('click', ()=>{
   nextAfterDelay();
 });
 $('submitBtn').addEventListener('click', submitAnswer);
-$('startBtn').addEventListener('click', startGame);
-$('moonAgainBtn').addEventListener('click', startGame);
-$('orbitAgainBtn').addEventListener('click', startGame);
-$('crashAgainBtn').addEventListener('click', startGame);
+$('startBtn').addEventListener('click', ()=>startGame());
+$('moonAgainBtn').addEventListener('click', ()=>startGame());
+$('orbitAgainBtn').addEventListener('click', ()=>startGame());
+$('crashAgainBtn').addEventListener('click', ()=>startGame());
 
 // ---- Mission Control home (frontend only; game logic above is unchanged) ----
 const homeScreen = $('homeScreen'), wipe = $('wipe'), launchBtn = $('launchBtn');
