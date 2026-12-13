@@ -743,20 +743,99 @@
     .hpanel{padding:14px 16px;}
     .trow,.plan-row{padding:5px 0;}
   }
+  /* Flight experience: every screen shares the Beacon-1 expedition language. */
+  #viewport{background:#080a12;}
+  #world{background:linear-gradient(180deg,#050813 0%,#080d1a 19%,#101a31 42%,#253654 63%,#69544f 82%,#c07851 90%,#edb978 100%);}
+  #spaceLayer{opacity:.9;filter:drop-shadow(0 0 2px rgba(255,238,211,.25));}
+  #vignette{background:linear-gradient(180deg,rgba(4,7,14,.76),transparent 22%,transparent 58%,rgba(4,7,14,.82)),radial-gradient(ellipse,transparent 36%,rgba(3,5,10,.55));}
+  #rocketWrap svg{filter:drop-shadow(0 14px 24px rgba(0,0,0,.55));}
+  #rocketWrap.boost svg{filter:drop-shadow(0 0 24px rgba(255,115,55,.7));}
+  .flame-outer{background:radial-gradient(ellipse at 50% 0%,#fff4d0 0%,#ffb54f 27%,#ef582e 63%,transparent 82%);}
+  .flame-outer:before{background:radial-gradient(ellipse at 50% 0%,#fff 0%,#ffe7a1 34%,#ff793c 72%,transparent 90%);}
+  .flame-outer:after{background:linear-gradient(180deg,rgba(255,145,58,.64),rgba(226,73,37,.22),transparent);}
+  #brand,#liveTag{padding:10px 13px;border:1px solid rgba(245,218,180,.2);background:rgba(8,11,17,.58);backdrop-filter:blur(10px);}
+  #brand{top:22px;left:22px;border-left:2px solid #e95a36;}
+  #brand b{font-size:.8rem;letter-spacing:.25em;}
+  #brand span{font-size:.54rem;letter-spacing:.1em;}
+  #liveTag{top:22px;right:22px;border-radius:3px;font-size:.6rem;}
+  .tel{min-width:150px;padding:12px 14px;border:1px solid rgba(245,218,180,.2);border-top:2px solid #e95a36;background:rgba(8,11,17,.58);backdrop-filter:blur(10px);}
+  .tel.left{left:22px;bottom:22px;}
+  .tel.right{right:22px;bottom:22px;}
+  .tel .num{font:500 2rem 'DM Mono',monospace;}
+  .tel .lbl{font-size:.55rem;letter-spacing:.14em;}
+  #comms{top:98px;left:22px;max-width:280px;padding:12px 15px;border:1px solid rgba(245,218,180,.16);border-left:2px solid #e95a36;background:rgba(8,11,17,.58);backdrop-filter:blur(10px);font:400 .72rem/1.55 'DM Mono',monospace;}
+  #comms b{font:500 .58rem 'DM Mono',monospace;letter-spacing:.12em;color:#ffb27b;}
+  #stage:before{color:#ff8754;}
+  #questionBar{top:82px;width:min(690px,calc(100vw - 40px));padding:18px 22px 16px;border:1px solid rgba(245,218,180,.2);border-top:2px solid #e95a36;border-radius:4px;background:rgba(8,11,17,.72);box-shadow:0 18px 48px rgba(0,0,0,.24);}
+  #question{font:500 clamp(1.35rem,3vw,2.25rem)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.025em;text-shadow:none;}
+  #dots{max-width:340px;margin-top:19px;}
+  .dot{width:8px;height:8px;border-color:rgba(245,218,180,.48);background:#151a22;}
+  .dot.done{background:#e8d9bd;border-color:#e8d9bd;}
+  .dot.current{background:#f06b42;border-color:#f06b42;box-shadow:0 0 0 4px rgba(240,107,66,.18),0 0 12px #f06b42;}
+  .ticks{max-width:340px;margin-top:12px;}
+  .tick{height:3px;background:rgba(238,226,208,.14);}
+  .tick.on{background:#e8d9bd;}
+  .tick.low{background:#f05b3a;}
+  #answerBar{width:min(680px,calc(100vw - 36px));bottom:30px;gap:8px;align-items:stretch;}
+  #answerBar input{border:1px solid rgba(245,218,180,.2);border-radius:4px;background:rgba(8,11,17,.9);box-shadow:0 14px 36px rgba(0,0,0,.3);}
+  #answerBar input:focus{border-color:rgba(255,131,82,.75);box-shadow:0 0 0 3px rgba(233,90,54,.12),0 14px 36px rgba(0,0,0,.3);}
+  #answerBar button{border:1px solid #f1e5d1;border-radius:4px;padding:0 24px;background:#f1e5d1;color:#16120f;}
+  #answerBar button:not(:disabled):hover{background:#f06b42;border-color:#f06b42;color:#fff;}
+  #answerBar .skip-question{order:-1;display:inline-flex;align-items:center;gap:9px;padding:0 16px;border:1px solid rgba(245,218,180,.23);border-radius:4px;background:rgba(19,23,29,.93);color:#d2c5b0;font:500 .65rem 'DM Mono',monospace;letter-spacing:.12em;}
+  #answerBar .skip-question:hover{border-color:#f06b42;color:#fff;background:rgba(233,90,54,.14);}
+  #answerBar .skip-question span{font-size:1.1rem;color:#ff8754;}
+  #feedback{bottom:112px;padding:10px 15px;border:1px solid rgba(245,218,180,.17);border-radius:3px;background:rgba(8,11,17,.76);font:500 .7rem 'DM Mono',monospace;letter-spacing:.1em;}
+  #feedback.good{color:#ffd49a;}
+  #feedback.bad{color:#ffa18a;}
+  #mpRaceBar{bottom:32px;}
+  #mpRaceTrack{height:2px;background:rgba(245,218,180,.34);}
+  .race-marker{width:16px;height:16px;border-radius:50%;}
+  .overlay{background:linear-gradient(90deg,rgba(4,7,14,.88),rgba(4,7,14,.24) 76%);}
+  .hero{padding:24px 28px;border-left:2px solid #e95a36;background:linear-gradient(90deg,rgba(8,11,17,.64),transparent);}
+  .hero .kicker{font:500 .63rem 'DM Mono',monospace;letter-spacing:.16em;}
+  .hero h1,.outro-text h1{font-family:'Space Grotesk',sans-serif;letter-spacing:-.04em;}
+  .hero .rule{background:linear-gradient(90deg,#e95a36,rgba(232,217,189,.45),transparent);}
+  .outro-text{padding:30px;border:1px solid rgba(245,218,180,.2);border-top:2px solid #e95a36;border-radius:4px;background:rgba(8,11,17,.75);backdrop-filter:blur(12px);}
+  .outro-text h1{text-shadow:0 0 28px rgba(240,107,66,.22);}
+  #mpRaceBar:before{font-family:'DM Mono',monospace;}
+  .mp-host-settings{display:grid;gap:8px;margin:16px 0 4px;padding:14px;border:1px solid rgba(245,218,180,.16);border-left:2px solid #e95a36;border-radius:3px;background:rgba(5,8,12,.48);text-align:left;}
+  .mp-host-settings label{font:500 .58rem 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#ffb27b;}
+  .mp-host-settings select{width:100%;padding:12px 13px;border:1px solid rgba(245,218,180,.2);border-radius:3px;background:#0b1016;color:#f3e8d8;font:500 .78rem 'Space Grotesk',sans-serif;}
+  .mp-host-settings small{font:400 .61rem/1.5 'DM Mono',monospace;color:rgba(226,215,198,.52);}
+  @media(max-width:640px){
+    #brand{top:10px;left:10px;padding:7px 9px;}
+    #brand b{font-size:.67rem;}
+    #brand span{font-size:.45rem;}
+    #liveTag{top:10px;right:10px;padding:8px;font-size:.52rem;}
+    #comms{top:74px;left:10px;max-width:190px;padding:8px 10px;font-size:.61rem;}
+    #questionBar{top:72px;width:calc(100vw - 20px);padding:13px 13px 12px;}
+    #question{font-size:clamp(1.15rem,5.5vw,1.65rem);}
+    .tel{min-width:0;padding:8px 10px;}
+    .tel.left{left:10px;bottom:92px;}
+    .tel.right{right:10px;bottom:92px;}
+    .tel .num{font-size:1.45rem;}
+    #answerBar{bottom:12px;width:calc(100vw - 20px);gap:5px;}
+    #answerBar input{padding:12px 10px;font-size:.92rem;}
+    #answerBar button{padding:0 12px;font-size:.59rem;}
+    #answerBar .skip-question{padding:0 9px;font-size:.55rem;}
+    #feedback{bottom:70px;max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:.61rem;}
+    .overlay{padding:0 20px 10vh;}
+  }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa1b6"/><stop offset=".5" stop-color="#f4f6fa"/><stop offset=".82" stop-color="#ffe3cc"/><stop offset="1" stop-color="#e29a78"/></linearGradient>
-  <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#10131c"/><stop offset=".7" stop-color="#2b3040"/><stop offset="1" stop-color="#6b4a44"/></linearGradient>
+  <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#777b80"/><stop offset=".22" stop-color="#d9d7cf"/><stop offset=".5" stop-color="#fff4df"/><stop offset=".78" stop-color="#d5d0c5"/><stop offset="1" stop-color="#858486"/></linearGradient>
+  <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#222326"/><stop offset=".7" stop-color="#3d3935"/><stop offset="1" stop-color="#7b3729"/></linearGradient>
   <g id="rkt">
     <path d="M13 135L6 150H12L15 140ZM31 135L38 150H32L29 140Z" fill="#2b3040" transform="translate(0 -8)"/>
     <rect x="11" y="89" width="22" height="46" fill="url(#hullG)"/>
-    <rect x="11" y="100" width="22" height="2" fill="#ff8a3d"/>
+    <rect x="11" y="100" width="22" height="3" fill="#e95a36"/>
     <text transform="translate(25 128) rotate(-90)" font-size="5.2" font-weight="600" letter-spacing="1.3" fill="#1b2130" font-family="Barlow,sans-serif">ASTRILLION</text>
     <rect x="10.5" y="80" width="23" height="9" fill="url(#darkG)"/>
     <rect x="11" y="50" width="22" height="30" fill="url(#hullG)"/>
-    <path d="M22 2C29 14 33 30 33 50H11C11 30 15 14 22 2Z" fill="url(#hullG)"/><rect x="11" y="49.5" width="22" height=".8" fill="#8d93a8"/>
+    <path d="M22 2C29 14 33 30 33 50H11C11 30 15 14 22 2Z" fill="url(#hullG)"/><rect x="11" y="49.5" width="22" height=".8" fill="#8d8173"/>
+    <circle cx="22" cy="65" r="6.5" fill="#383a3c" stroke="#ad9b84" stroke-width="1.6"/><circle cx="22" cy="65" r="4.2" fill="#548096"/><path d="M19 66.5l5-4" stroke="#d4e4e8" stroke-width="1" opacity=".8"/>
     <rect x="5" y="84" width="6" height="3" rx=".6" fill="#2b3040"/><rect x="33" y="84" width="6" height="3" rx=".6" fill="#2b3040"/>
     <path d="M13 135H31L29 143H15Z" fill="#1a1d28"/><path d="M15 143L18 150H20ZM20.5 143L22 150L23.5 143ZM24 143L26 150H29Z" fill="#0f1119"/>
   </g></defs></svg>
@@ -808,6 +887,7 @@
 <div id="countdown" class="hidden"></div>
 <div id="feedback"></div>
 <div id="answerBar" class="hidden">
+  <button id="skipQuestionBtn" class="skip-question" type="button" aria-label="Skip this question">SKIP <span aria-hidden="true">›</span></button>
   <input type="text" id="answer" autocomplete="off" placeholder="Type an answer">
   <button id="submitBtn" disabled>Submit</button>
 </div>
@@ -944,6 +1024,17 @@
     </div>
     <div class="mp-list" id="mpPlayerList"></div>
     <p id="mpLobbyHint" style="margin-bottom:4px;"></p>
+    <div id="mpHostSettings" class="mp-host-settings hidden">
+      <label for="mpQuestionTime">Question burn window</label>
+      <select id="mpQuestionTime" aria-label="Seconds per multiplayer question">
+        <option value="15">15 seconds · rapid</option>
+        <option value="20">20 seconds · brisk</option>
+        <option value="30" selected>30 seconds · standard</option>
+        <option value="45">45 seconds · extended</option>
+        <option value="60">60 seconds · relaxed</option>
+      </select>
+      <small>Host setting · applies to every pilot when the round begins</small>
+    </div>
     <div class="mp-actions">
       <button class="cta" id="mpStartBtn" disabled>Start Game</button>
       <button class="ghost-btn" id="mpLeaveBtn">Leave Room</button>
@@ -1057,7 +1148,7 @@
 // ---- Config ----------------------------------------------------------
 const QUESTIONS_FILE = '3v75djskw90ln2.csv';
 const QUESTIONS_PER_GAME = 7;
-const SECONDS_PER_QUESTION = 30;
+let SECONDS_PER_QUESTION = 30;
 const TICK_COUNT = 10;
 const MAX_FEET_FOR_FULL_SPACE = 2100;
 const TIER_POINTS = {
@@ -1205,6 +1296,7 @@ function resetOutros(){
 }
 
 function startGame(seed){
+  if(!mpActive) SECONDS_PER_QUESTION = 30;
   gameQuestions = shuffle([...allPrompts], seed).slice(0, QUESTIONS_PER_GAME);
   qIndex = 0; score = 0; feet = 0; lifted = false; $('rocketWrap').classList.remove('lit','boost','tracking'); $('site').classList.remove('go');
   $('intro').classList.add('hidden');
@@ -1234,6 +1326,7 @@ function showQuestion(){
   renderMpRaceBar();
   $('answer').value = ''; $('answer').classList.remove('bad');
   $('answer').disabled = false; $('submitBtn').disabled = true;
+  $('skipQuestionBtn').classList.toggle('hidden', mpActive);
   $('feedback').classList.remove('show');
   timeLeft = SECONDS_PER_QUESTION;
   renderMpRaceBar();
@@ -1362,6 +1455,12 @@ function playCrashLanding(){
 
 $('answer').addEventListener('input', checkInput);
 $('answer').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('submitBtn').disabled) submitAnswer(); });
+$('skipQuestionBtn').addEventListener('click', ()=>{
+  if(mpActive || answered) return;
+  answered = true; clearInterval(timerId); lockInput();
+  showFeedback('Question skipped', 'bad'); radio('CONTROL: Question bypassed.');
+  nextAfterDelay();
+});
 $('submitBtn').addEventListener('click', submitAnswer);
 $('startBtn').addEventListener('click', startGame);
 $('moonAgainBtn').addEventListener('click', startGame);
@@ -1450,6 +1549,7 @@ let mpHostRoom = null;     // host: authoritative room state (mirrors server.js)
 const mpPendingConns = new Map(); // host: peerId -> DataConnection awaiting its 'join' message
 let mpLeaving = false, mpStartedAt = 0, mpProgressId = null, mpJoinTimer = null, mpNoticeTimer = null, mpJoinConfirmed = false;
 let mpQuestionSubmissions = new Map(), mpRoundAdvanceTimer = null, mpRoundSubmitted = false;
+let mpSelectedSeconds = 30;
 const mpStatuses = new Map();
 function showMp(id){ MP_SCREENS.forEach(s=>$(s).classList.toggle('hidden', s !== id)); }
 function mpError(el, msg){ const e = $(el); if(!e) return; e.textContent = msg || ''; e.classList.toggle('show', !!msg); }
@@ -1559,9 +1659,10 @@ function mpHostHandleMessage(fromId, msg){
       if(mpPlayersList(mpHostRoom).length < 2) return mpSendToId(fromId, { t:'error', msg:'At least 2 players are needed to start.' });
       mpHostRoom.phase = 'playing';
       mpHostRoom.seed = (typeof msg.seed === 'number' ? msg.seed : 0) >>> 0;
+      mpHostRoom.secondsPerQuestion = [15,20,30,45,60].includes(Number(msg.secondsPerQuestion)) ? Number(msg.secondsPerQuestion) : 30;
       mpHostRoom.questionSubmissions = new Map();
       for(const m of mpHostRoom.members.values()){ m.finished=false; m.score=0; m.feet=0; m.timeMs=0; m.qIndex=0; }
-      mpHostBroadcast({ t:'start', seed: mpHostRoom.seed, players: mpPlayersList(mpHostRoom) });
+      mpHostBroadcast({ t:'start', seed: mpHostRoom.seed, secondsPerQuestion:mpHostRoom.secondsPerQuestion, players: mpPlayersList(mpHostRoom) });
       break;
     }
     case 'status': {
@@ -1766,8 +1867,10 @@ $('mpCopyBtn').addEventListener('click', function(){
 $('mpStartBtn').addEventListener('click', ()=>{
   if(!mpIsHost || mpPlayers.length < 2) return;
   const seed = Math.floor(Math.random() * 2147483647);
-  mpSend({ t:'start', seed });
+  mpSelectedSeconds = Number($('mpQuestionTime').value) || 30;
+  mpSend({ t:'start', seed, secondsPerQuestion:mpSelectedSeconds });
 });
+$('mpQuestionTime').addEventListener('change', function(){ mpSelectedSeconds=Number(this.value)||30; });
 $('mpLeaveBtn').addEventListener('click', ()=>leaveRoom());
 $('mpWaitLeave').addEventListener('click', ()=>leaveRoom());
 $('mpLeaveResultsBtn').addEventListener('click', ()=>leaveRoom());
@@ -1796,6 +1899,8 @@ function renderMpPlayers(){
   });
   $('mpStartBtn').disabled = !(mpIsHost && mpPlayers.length >= 2);
   $('mpStartBtn').style.display = mpIsHost ? '' : 'none';
+  $('mpHostSettings').classList.toggle('hidden', !mpIsHost);
+  if(mpIsHost) $('mpQuestionTime').value=String(mpSelectedSeconds);
   $('mpLobbyHint').textContent = mpIsHost
     ? (mpPlayers.length >= 2 ? 'Ready. Start sends everyone the same questions (shared seed) at the same time.' : 'Waiting for at least one more player to join with the code…')
     : 'Waiting for host to start…';
@@ -1874,8 +1979,9 @@ function mpHandleFinish(){
   mpSend({ t:'finish', score, feet, timeMs: Date.now() - mpStartedAt });
   showMp('mpWaiting'); renderMpWait();
 }
-function mpStartMatch(seed, players){
+function mpStartMatch(seed, players, secondsPerQuestion){
   if(Array.isArray(players)) mpPlayers = players;
+  SECONDS_PER_QUESTION = [15,20,30,45,60].includes(Number(secondsPerQuestion)) ? Number(secondsPerQuestion) : 30;
   mpActive = true; mpFinished = false; mpStatuses.clear(); mpStartedAt = Date.now(); mpQuestionSubmissions.clear(); mpRoundSubmitted = false;
   $('mpRaceBar').classList.remove('hidden'); renderMpRaceBar();
   showMp(null); homeScreen.style.display = 'none'; $('intro').classList.add('hidden');
@@ -1911,7 +2017,7 @@ function mpHandleMessage(m){
       mpPlayers = m.players || []; renderMpPlayers();
       break;
     case 'start':
-      mpHandleMessage._s = true; mpStartMatch(m.seed, m.players);
+      mpHandleMessage._s = true; mpStartMatch(m.seed, m.players, m.secondsPerQuestion);
       break;
     case 'progress':
       mpStatuses.set(m.id, m); renderMpRaceBar(); if(!$('mpWaiting').classList.contains('hidden')) renderMpWait();

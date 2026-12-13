@@ -13,6 +13,10 @@ connections. There is no game server to install or run for this mode.
    type the six digits.
 4. The host starts after the guest appears in the lobby.
 
+Before starting, the host can choose a 15, 20, 30, 45, or 60 second question
+window. The selected duration is sent with the match start so every player
+uses the same timer. The default is 30 seconds.
+
 Room codes contain digits only, including leading zeroes. The game retries
 with a new code when the broker reports that a host ID is already in use.
 Guests get a ten second connection attempt before seeing a room-not-found
