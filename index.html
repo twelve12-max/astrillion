@@ -992,23 +992,78 @@
     #feedback{bottom:68px;max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:.6rem;}
     .home-center .radar{right:-20%;width:min(72vw,340px);}
   }
+
+  /* Hand-drawn flight scene: a distinct spacecraft, ringed world, and orbital hardware. */
+  #world{background:linear-gradient(180deg,#020714 0%,#06152d 18%,#0a2b4c 38%,#126181 57%,#137f8a 69%,#326c78 79%,#9bb3a7 91%,#d6d8bd 100%);}
+  #spaceLayer{background-image:
+    radial-gradient(1px 1px at 16px 24px,rgba(232,253,255,.84) 0 1px,transparent 1.7px),radial-gradient(1px 1px at 83px 97px,rgba(153,222,248,.7) 0 1px,transparent 1.8px),radial-gradient(1.4px 1.4px at 162px 51px,rgba(232,253,255,.88) 0 1.2px,transparent 2px),radial-gradient(.8px .8px at 221px 143px,rgba(209,242,255,.72) 0 .8px,transparent 1.7px),
+    radial-gradient(1px 1px at 49px 178px,rgba(193,238,252,.75) 0 1px,transparent 1.8px),radial-gradient(1.2px 1.2px at 199px 219px,rgba(238,255,255,.72) 0 1px,transparent 2px),
+    radial-gradient(1.6px 1.6px at 12% 8%,#fff 0 1px,transparent 1.8px),radial-gradient(1.2px 1.2px at 28% 22%,#c9f6ff 0 1px,transparent 1.8px),radial-gradient(2px 2px at 44% 4%,#fff 0 1.2px,transparent 2.2px),radial-gradient(1.3px 1.3px at 62% 16%,#d8f7ff 0 1px,transparent 1.8px),radial-gradient(1.6px 1.6px at 77% 28%,#fff 0 1px,transparent 2px),radial-gradient(1.1px 1.1px at 88% 10%,#d4f5ff 0 1px,transparent 1.7px),radial-gradient(1.4px 1.4px at 93% 24%,#fff 0 1px,transparent 1.8px),radial-gradient(1.2px 1.2px at 5% 30%,#d4f5ff 0 1px,transparent 1.7px),radial-gradient(1.3px 1.3px at 53% 34%,#fff 0 1px,transparent 1.8px),radial-gradient(1.5px 1.5px at 35% 40%,#d4f5ff 0 1px,transparent 1.9px),radial-gradient(1.2px 1.2px at 70% 44%,#fff 0 1px,transparent 1.8px);
+    background-size:250px 260px,280px 300px,310px 340px,290px 290px,320px 310px,360px 360px,auto,auto,auto,auto,auto,auto,auto,auto,auto,auto,auto;}
+  .cloud{background:#c6edf0;opacity:.38;filter:blur(3px);}
+  .cloud:before,.cloud:after{background:#c6edf0;}
+  .nebula{border-radius:0;filter:none;opacity:.58;animation:aurora-drift 28s ease-in-out infinite alternate;}
+  .n1{width:76vw;height:25vh;top:47vh;left:-14vw;background:linear-gradient(165deg,transparent 27%,rgba(54,219,215,.18) 42%,rgba(86,182,229,.08) 50%,transparent 65%);clip-path:polygon(0 70%,20% 20%,43% 42%,68% 0,100% 54%,72% 35%,45% 71%,21% 48%);}
+  .n2{width:68vw;height:29vh;top:103vh;right:-12vw;background:linear-gradient(175deg,transparent 30%,rgba(81,227,199,.15) 47%,rgba(54,174,219,.07) 54%,transparent 67%);clip-path:polygon(0 55%,29% 18%,54% 36%,77% 0,100% 64%,73% 40%,51% 62%,26% 39%);animation-delay:-13s;}
+  .n3{width:62vw;height:21vh;top:177vh;left:13vw;background:linear-gradient(170deg,transparent 25%,rgba(101,196,250,.13) 44%,rgba(75,231,205,.08) 54%,transparent 72%);clip-path:polygon(0 65%,24% 28%,48% 43%,74% 5%,100% 63%,76% 39%,48% 71%,22% 49%);animation-delay:-7s;}
+  @keyframes aurora-drift{to{transform:translate3d(3vw,-2vh,0) scale(1.04);opacity:.8;}}
+  #farMoon{top:24vh;left:66%;width:clamp(116px,17vw,220px);height:clamp(116px,17vw,220px);overflow:visible;isolation:isolate;
+    background:radial-gradient(circle at 31% 29%,#b6f5eb 0 2%,#5fcacb 17%,#267e9f 43%,#12345a 70%,#08152d 100%);
+    box-shadow:inset -24px -18px 35px rgba(0,5,22,.68),inset 8px 6px 20px rgba(190,255,248,.36),0 0 34px rgba(73,199,220,.2);}
+  #farMoon:before{width:20%;height:8%;top:34%;left:24%;border:1px solid rgba(207,255,247,.12);background:rgba(5,39,66,.32);box-shadow:34px 38px 0 -3px rgba(5,39,66,.35),-10px 67px 0 -4px rgba(4,40,62,.32),56px -12px 0 -5px rgba(194,255,246,.13);}
+  #farMoon:after{content:"";position:absolute;z-index:-1;left:-24%;top:39%;width:148%;height:34%;border:2px solid rgba(125,238,227,.48);border-left-color:rgba(125,238,227,.16);border-bottom-color:rgba(157,232,255,.22);border-radius:50%;transform:rotate(-19deg);box-shadow:0 0 13px rgba(71,209,224,.13);}
+  .shoot{height:1px;background:linear-gradient(90deg,transparent,#a9f4ff 42%,#efffff 56%,transparent);}
+  #orbitalField{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .debris{position:absolute;display:block;background:linear-gradient(145deg,#c2dfdf,#587e8a 56%,#18394d);border:1px solid rgba(205,249,245,.47);box-shadow:0 0 14px rgba(64,206,223,.18);}
+  .d1{top:123vh;left:18%;width:23px;height:14px;clip-path:polygon(12% 0,83% 11%,100% 69%,52% 100%,0 71%);transform:rotate(-28deg);}
+  .d2{top:166vh;right:21%;width:13px;height:20px;clip-path:polygon(32% 0,100% 29%,78% 100%,0 71%);transform:rotate(31deg);}
+  .d3{top:238vh;left:73%;width:30px;height:17px;clip-path:polygon(0 22%,43% 0,100% 34%,72% 100%,21% 79%);transform:rotate(12deg);}
+  .d4{top:287vh;left:27%;width:10px;height:10px;transform:rotate(45deg);}
+  .orbit-trace{position:absolute;display:block;width:42vw;height:13vh;border:1px solid rgba(107,221,225,.13);border-radius:50%;transform:rotate(-24deg);}
+  .ot1{top:145vh;left:-9vw;}.ot2{top:263vh;right:-16vw;width:50vw;height:18vh;transform:rotate(18deg);border-color:rgba(129,202,239,.12);}
+  .distant-satellite{position:absolute;top:199vh;left:76%;width:20px;height:20px;transform:rotate(-24deg);filter:drop-shadow(0 0 8px rgba(111,229,239,.32));}
+  .distant-satellite:before,.distant-satellite:after{content:"";position:absolute;top:6px;width:26px;height:9px;border:1px solid rgba(157,239,237,.67);background:repeating-linear-gradient(90deg,#1c6c86 0 5px,#79d9db 5px 6px);}
+  .distant-satellite:before{right:14px;}.distant-satellite:after{left:14px;}
+  .distant-satellite b{position:absolute;z-index:1;left:6px;top:5px;width:9px;height:10px;background:linear-gradient(135deg,#d8f7e8,#367d89);border:1px solid #d2ffff;}
+  .distant-satellite i{position:absolute;z-index:2;left:9px;top:-3px;width:3px;height:26px;background:#c8f8ee;transform:rotate(35deg);}
+  #site path,#site rect,#site ellipse{vector-effect:non-scaling-stroke;}
+  #site .bl{fill:#72f2dc!important;filter:drop-shadow(0 0 5px rgba(114,242,220,.8));}
+  #site .arm{fill:#617d8e;}
+  #site rect[width="130"]{fill:#45d8d7!important;}
+  #site rect[width="130"][height="1.5"]{fill:#e3ffff!important;}
+  #rocketWrap{width:76px;min-height:250px;justify-content:flex-start;filter:drop-shadow(0 0 24px rgba(76,209,230,.18));}
+  #rocketWrap>svg{width:58px;height:198px;overflow:visible;filter:drop-shadow(0 13px 8px rgba(0,0,0,.42));}
+  #rocketWrap:before{content:"";position:absolute;z-index:-1;top:30px;left:50%;width:122px;height:169px;transform:translateX(-50%) rotate(-17deg);border:1px solid rgba(121,229,231,.17);border-radius:50%;}
+  #rocketWrap:after{content:"";position:absolute;z-index:-1;top:43px;left:50%;width:148px;height:137px;transform:translateX(-50%) rotate(34deg);border:1px solid rgba(163,219,246,.12);border-radius:50%;}
+  #rocketWrap.boost:before{border-color:rgba(136,255,245,.34);box-shadow:0 0 24px rgba(70,217,228,.13);}
+  #rocketWrap.boost svg{filter:drop-shadow(0 0 24px rgba(92,232,244,.62));}
+  .flame-outer{width:19px;height:29px;margin-top:-3px;}
+  #speed{background-image:linear-gradient(180deg,transparent,#a9f5ff,transparent),linear-gradient(180deg,transparent,#51d8db,transparent),linear-gradient(180deg,transparent,#e8ffff,transparent),linear-gradient(180deg,transparent,#67bfea,transparent),linear-gradient(180deg,transparent,#a9f5ff,transparent);}
+  @media(max-width:700px){#rocketWrap{width:64px;min-height:220px;}#rocketWrap>svg{width:48px;height:164px;}#rocketWrap:before{width:102px;height:142px;}#rocketWrap:after{width:124px;height:116px;}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#77828b"/><stop offset=".22" stop-color="#c9d7dc"/><stop offset=".5" stop-color="#f3fbfc"/><stop offset=".78" stop-color="#bdcdd1"/><stop offset="1" stop-color="#657780"/></linearGradient>
   <linearGradient id="darkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#202a32"/><stop offset=".7" stop-color="#35464e"/><stop offset="1" stop-color="#285b62"/></linearGradient>
+  <linearGradient id="engineG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#829da4"/><stop offset=".45" stop-color="#263b47"/><stop offset="1" stop-color="#0b1722"/></linearGradient>
+  <radialGradient id="portG" cx="35%" cy="28%"><stop stop-color="#efffff"/><stop offset=".22" stop-color="#92f4ee"/><stop offset=".65" stop-color="#347f9d"/><stop offset="1" stop-color="#122b43"/></radialGradient>
   <g id="rkt">
-    <path d="M13 135L6 150H12L15 140ZM31 135L38 150H32L29 140Z" fill="#2b3040" transform="translate(0 -8)"/>
-    <rect x="11" y="89" width="22" height="46" fill="url(#hullG)"/>
-    <rect x="11" y="100" width="22" height="3" fill="#6ce9e4"/>
-    <text transform="translate(25 128) rotate(-90)" font-size="5.2" font-weight="600" letter-spacing="1.3" fill="#1b2130" font-family="Barlow,sans-serif">ASTRILLION</text>
-    <rect x="10.5" y="80" width="23" height="9" fill="url(#darkG)"/>
-    <rect x="11" y="50" width="22" height="30" fill="url(#hullG)"/>
-    <path d="M22 2C29 14 33 30 33 50H11C11 30 15 14 22 2Z" fill="url(#hullG)"/><rect x="11" y="49.5" width="22" height=".8" fill="#9cb4bc"/>
-    <circle cx="22" cy="65" r="6.5" fill="#27343a" stroke="#94c6c5" stroke-width="1.6"/><circle cx="22" cy="65" r="4.2" fill="#367f8c"/><path d="M19 66.5l5-4" stroke="#e2ffff" stroke-width="1" opacity=".8"/>
-    <rect x="5" y="84" width="6" height="3" rx=".6" fill="#2b3040"/><rect x="33" y="84" width="6" height="3" rx=".6" fill="#2b3040"/>
-    <path d="M13 135H31L29 143H15Z" fill="#1a1d28"/><path d="M15 143L18 150H20ZM20.5 143L22 150L23.5 143ZM24 143L26 150H29Z" fill="#0f1119"/>
+    <path d="M14 92L3 127L13 122L17 113M30 92L41 127L31 122L27 113" fill="#273b48" stroke="#839ca3" stroke-width="1"/>
+    <path d="M22 3C29 16 33 34 33 59L31 119Q22 129 13 119L11 59C11 34 15 16 22 3Z" fill="url(#hullG)" stroke="#e2f2f0" stroke-width=".8"/>
+    <path d="M22 5C17 22 17 42 17 66V118L13 119L11 59C11 34 15 16 22 3Z" fill="#607780" opacity=".28"/>
+    <path d="M13 47H31M12 83H32M13 105H31" stroke="#70878c" stroke-width="1" opacity=".72"/>
+    <path d="M12 50H32V54H12Z" fill="#57dcd8"/>
+    <path d="M15 87H29V100H15Z" fill="url(#darkG)" stroke="#728b91" stroke-width=".7"/>
+    <circle cx="22" cy="68" r="8.2" fill="#253741" stroke="#9ed4d5" stroke-width="1.5"/>
+    <circle cx="22" cy="68" r="6.2" fill="url(#portG)"/>
+    <path d="M18 70L24 63M19 73L26 65" stroke="#e7ffff" stroke-width=".8" opacity=".75"/>
+    <path d="M15 112H29L27 119H17Z" fill="url(#engineG)" stroke="#81999d" stroke-width=".7"/>
+    <ellipse cx="22" cy="120" rx="5.2" ry="2.2" fill="#0b1722" stroke="#a8c8ca" stroke-width=".8"/>
+    <path d="M7 125L12 122M37 125L32 122" stroke="#58e1dc" stroke-width="1.5"/>
+    <text transform="translate(26 111) rotate(-90)" font-size="3.4" font-weight="700" letter-spacing=".7" fill="#172a31" font-family="DM Mono,monospace">BEACON 01</text>
+    <path d="M18 124H26L24.5 131H19.5Z" fill="url(#engineG)" stroke="#7e989e" stroke-width=".7"/>
+    <path d="M20 131L22 138L24 131" fill="#a8fff4" opacity=".84"/>
   </g></defs></svg>
 
 <div id="viewport">
@@ -1036,6 +1091,11 @@
     <i class="bird b1"></i><i class="bird b2"></i><i class="bird b3"></i>
     <div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div><div id="farMoon"></div>
     <div class="shoot s1"></div><div class="shoot s2"></div><div class="shoot s3"></div>
+    <div id="orbitalField" aria-hidden="true">
+      <i class="debris d1"></i><i class="debris d2"></i><i class="debris d3"></i><i class="debris d4"></i>
+      <span class="orbit-trace ot1"></span><span class="orbit-trace ot2"></span>
+      <span class="distant-satellite"><b></b><i></i></span>
+    </div>
   </div>
 </div>
 <div id="vignette"></div>
